@@ -1,0 +1,3856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>A Little World for Sara — 23 December 2026</title>
+
+  <!-- Tailwind CSS for fluid responsive layout & spacing -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Editorial & Handwritten Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500;1,600&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS & PALETTE
+       Sophisticated coastal golden-hour aesthetic
+    ===================================================================== */
+    :root {
+      --ocean-blue: #315F83;
+      --deep-coastal: #234969;
+      --powder-blue: #B8D1DE;
+      --warm-ivory: #F6F0E5;
+      --paper-cream: #FBF7EE;
+      --sand-beige: #D9C3A5;
+      --muted-terracotta: #B87966;
+      --chocolate-brown: #594438;
+      --espresso-dark: #3E2E26;
+      --champagne-gold: #D7B77D;
+      --muted-rose: #DDA5A3;
+
+      --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-script: 'Caveat', 'Brush Script MT', cursive;
+      --font-meta: 'Space Grotesk', 'DM Sans', sans-serif;
+
+      --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Base resets & anti-overflow safety */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--warm-ivory);
+      color: var(--chocolate-brown);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Font utility helpers */
+    .font-serif-ed { font-family: var(--font-serif); }
+    .font-sans-ui { font-family: var(--font-sans); }
+    .font-script-note { font-family: var(--font-script); }
+    .font-meta { font-family: var(--font-meta); }
+
+    /* Selectable text inside letter & messages */
+    .allow-select {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    /* =====================================================================
+       SUBTLE SVG FILM/PAPER TEXTURE OVERLAY (NO BASE64!)
+    ===================================================================== */
+    #grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      opacity: 0.038;
+      mix-blend-mode: multiply;
+    }
+
+    /* Global lightweight particle canvas */
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 75;
+    }
+
+    /* =====================================================================
+       SCENE SYSTEM & CINEMATIC TRANSITIONS
+    ===================================================================== */
+    .scene {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100dvh;
+      min-height: 100%;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 1.05s var(--ease-cinematic), visibility 1.05s var(--ease-cinematic);
+      will-change: opacity, transform;
+    }
+
+    .scene.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* Soft scrollable interior container when needed */
+    .scene-scroll {
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* =====================================================================
+       PERSISTENT MINIMAL HEADER HUD
+    ===================================================================== */
+    #hud {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 80;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 1.25rem;
+    }
+
+    @media (min-width: 640px) {
+      #hud { padding: 1.25rem 2rem; }
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      background: rgba(246, 240, 229, 0.72);
+      border: 1px solid rgba(89, 68, 56, 0.14);
+      box-shadow: 0 8px 24px -10px rgba(35, 73, 105, 0.2);
+      color: var(--chocolate-brown);
+      transition: all 0.35s var(--ease-cinematic);
+    }
+
+    .hud-pill.dark-mode {
+      background: rgba(35, 73, 105, 0.45);
+      border-color: rgba(246, 240, 229, 0.22);
+      color: var(--warm-ivory);
+    }
+
+    .hud-pill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 26px -10px rgba(35, 73, 105, 0.28);
+    }
+
+    /* =====================================================================
+       SCENE 01 — REALISTIC TEAR-AWAY ADMISSION TICKET
+    ===================================================================== */
+    #scene-ticket {
+      background:
+        radial-gradient(ellipse 85% 65% at 50% 35%, #FBF7EE 0%, #EFE5D3 58%, #E1D1B8 100%);
+    }
+
+    .ticket-stage {
+      perspective: 1400px;
+      width: 100%;
+      max-width: 680px;
+    }
+
+    .ticket-wrapper {
+      position: relative;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      filter: drop-shadow(0 28px 42px rgba(62, 46, 38, 0.22)) drop-shadow(0 6px 14px rgba(62, 46, 38, 0.12));
+      transform-style: preserve-3d;
+      transition: transform 0.6s var(--ease-cinematic);
+      animation: ticketFloat 6.5s ease-in-out infinite;
+    }
+
+    @keyframes ticketFloat {
+      0%, 100% { transform: translateY(0px) rotate(-0.6deg); }
+      50% { transform: translateY(-7px) rotate(0.4deg); }
+    }
+
+    .ticket-wrapper.dragging {
+      animation: none;
+    }
+
+    .ticket-half {
+      position: relative;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0) 45%),
+        linear-gradient(135deg, #FCF8F0 0%, #F4EBD9 55%, #EADBC2 100%);
+      color: var(--chocolate-brown);
+      will-change: transform, opacity;
+      transition: transform 0.45s var(--ease-spring), opacity 0.5s ease;
+    }
+
+    /* Main Left Ticket Body with top & bottom semicircular notches */
+    .ticket-left {
+      flex: 1 1 68%;
+      border-radius: 16px 0 0 16px;
+      border: 1px solid rgba(184, 121, 102, 0.28);
+      border-right: none;
+      overflow: hidden;
+      background-image:
+        radial-gradient(circle at 100% 0%, transparent 11px, #FCF8F0 11.5px),
+        radial-gradient(circle at 100% 100%, transparent 11px, #EADBC2 11.5px);
+      -webkit-mask-image:
+        radial-gradient(circle 12px at 100% 0%, transparent 11.5px, #000 12px),
+        radial-gradient(circle 12px at 100% 100%, transparent 11.5px, #000 12px);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(circle 12px at 100% 0%, transparent 11.5px, #000 12px),
+        radial-gradient(circle 12px at 100% 100%, transparent 11.5px, #000 12px);
+      mask-composite: intersect;
+    }
+
+    /* Decorative subtle inner stamp border */
+    .ticket-inner-frame {
+      border: 1px solid rgba(89, 68, 56, 0.22);
+      position: relative;
+    }
+
+    .ticket-inner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 0.5px dashed rgba(215, 183, 125, 0.55);
+      pointer-events: none;
+    }
+
+    /* Right Tear-Off Stub */
+    .ticket-right {
+      flex: 0 0 32%;
+      max-width: 210px;
+      min-width: 112px;
+      border-radius: 0 16px 16px 0;
+      border: 1px solid rgba(184, 121, 102, 0.28);
+      border-left: none;
+      background:
+        linear-gradient(160deg, rgba(49, 95, 131, 0.06) 0%, rgba(215, 183, 125, 0.14) 100%),
+        linear-gradient(135deg, #F7F0E2 0%, #EFE2CD 100%);
+      overflow: hidden;
+      transform-origin: bottom left;
+      -webkit-mask-image:
+        radial-gradient(circle 12px at 0% 0%, transparent 11.5px, #000 12px),
+        radial-gradient(circle 12px at 0% 100%, transparent 11.5px, #000 12px);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        radial-gradient(circle 12px at 0% 0%, transparent 11.5px, #000 12px),
+        radial-gradient(circle 12px at 0% 100%, transparent 11.5px, #000 12px);
+      mask-composite: intersect;
+    }
+
+    /* Fine left scalloped edge accents along the perforation */
+    .ticket-perforation-dots {
+      position: absolute;
+      top: 16px;
+      bottom: 16px;
+      width: 2px;
+      left: 0;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        rgba(89, 68, 56, 0.42) 0px,
+        rgba(89, 68, 56, 0.42) 5px,
+        transparent 5px,
+        transparent 11px
+      );
+      pointer-events: none;
+    }
+
+    /* Interactive vertical tear track right over the seam */
+    .tear-track-zone {
+      position: absolute;
+      top: -12px;
+      bottom: -12px;
+      right: -28px;
+      width: 56px;
+      z-index: 25;
+      cursor: ns-resize;
+      touch-action: none;
+      display: flex;
+      justify-content: center;
+    }
+
+    .tear-progress-line {
+      position: absolute;
+      top: 12px;
+      width: 3px;
+      height: 0%;
+      background: linear-gradient(to bottom, var(--champagne-gold), var(--muted-terracotta));
+      box-shadow: 0 0 10px rgba(215, 183, 125, 0.75);
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    .tear-handle {
+      position: absolute;
+      top: 8px;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #FFFFFF, #F2E6D0);
+      border: 1.5px solid var(--champagne-gold);
+      box-shadow: 0 6px 18px rgba(62, 46, 38, 0.22), 0 0 0 6px rgba(215, 183, 125, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--chocolate-brown);
+      animation: handlePulse 2.4s ease-in-out infinite;
+      pointer-events: none;
+      will-change: top, transform;
+    }
+
+    @keyframes handlePulse {
+      0%, 100% { box-shadow: 0 6px 18px rgba(62, 46, 38, 0.22), 0 0 0 4px rgba(215, 183, 125, 0.22); }
+      50% { box-shadow: 0 8px 22px rgba(62, 46, 38, 0.26), 0 0 0 11px rgba(215, 183, 125, 0.08); }
+    }
+
+    .ticket-wrapper.dragging .tear-handle {
+      animation: none;
+      transform: scale(1.1);
+    }
+
+    /* Final dramatic torn-apart separation */
+    .ticket-wrapper.torn {
+      animation: none;
+    }
+
+    .ticket-wrapper.torn .ticket-left {
+      transition: transform 1.25s var(--ease-cinematic), opacity 1.1s ease 0.15s;
+      transform: translate3d(-44px, 28px, 0) rotate(-9deg);
+      opacity: 0;
+    }
+
+    .ticket-wrapper.torn .ticket-right {
+      transition: transform 1.3s var(--ease-cinematic), opacity 1.05s ease 0.1s;
+      transform: translate3d(58px, 72px, 0) rotate(17deg);
+      opacity: 0;
+    }
+
+    .ticket-wrapper.torn .tear-track-zone {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Mobile ticket scaling */
+    @media (max-width: 480px) {
+      .ticket-left { border-radius: 13px 0 0 13px; }
+      .ticket-right { border-radius: 0 13px 13px 0; min-width: 96px; flex: 0 0 29%; }
+      .tear-handle { width: 32px; height: 32px; }
+      .tear-track-zone { right: -24px; width: 48px; }
+    }
+
+    /* Gold shimmer accent */
+    .gold-foil {
+      background: linear-gradient(120deg, #8B693C 0%, #D7B77D 38%, #F4E0B5 52%, #B48A4E 72%, #8B693C 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* =====================================================================
+       SCENE 02 — SIGNATURE TRANSITION
+    ===================================================================== */
+    #scene-signature {
+      background:
+        radial-gradient(ellipse 80% 70% at 50% 45%, #FBF7EE 0%, #F1E6D4 65%, #E3D3BA 100%);
+    }
+
+    .sig-line {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.95s var(--ease-cinematic), transform 0.95s var(--ease-cinematic);
+    }
+
+    #scene-signature.active .sig-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .sig-divider {
+      width: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--champagne-gold), transparent);
+      transition: width 1.1s var(--ease-cinematic);
+    }
+
+    #scene-signature.active .sig-divider.show {
+      width: min(220px, 60vw);
+    }
+
+    .sig-progress-bar {
+      width: 0%;
+      transition: width 4.8s linear;
+    }
+
+    /* =====================================================================
+       SCENE 03 & SCENE 08 — GOLDEN HOUR & TWILIGHT BEACH
+    ===================================================================== */
+    .beach-environment {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Golden hour sky */
+    .sky-layer {
+      position: absolute;
+      inset: 0;
+      transition: opacity 2.2s ease;
+    }
+
+    .sky-golden {
+      background: linear-gradient(
+        180deg,
+        #537B99 0%,
+        #84A8BE 22%,
+        #B8D1DE 38%,
+        #E6CFAF 53%,
+        #EBB787 65%,
+        #DC9A6E 74%,
+        #B87966 80%
+      );
+    }
+
+    .sky-twilight {
+      background: linear-gradient(
+        180deg,
+        #19334B 0%,
+        #234969 24%,
+        #315F83 45%,
+        #5F6B82 58%,
+        #9F736B 69%,
+        #C78E72 76%,
+        #D7B77D 81%
+      );
+      opacity: 0;
+    }
+
+    .twilight-mode .sky-twilight { opacity: 1; }
+
+    /* Twinkling stars for twilight */
+    .stars-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 45%;
+      opacity: 0;
+      transition: opacity 2.4s ease 0.4s;
+      pointer-events: none;
+    }
+
+    .twilight-mode .stars-layer { opacity: 1; }
+
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.9); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .star-dot {
+      position: absolute;
+      border-radius: 999px;
+      background: #FBF7EE;
+      animation: starTwinkle var(--dur, 4s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Sun glow & atmospheric rays */
+    .sun-orb {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: clamp(130px, 20vw, 250px);
+      height: clamp(130px, 20vw, 250px);
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 248, 224, 0.98) 0%,
+        rgba(247, 214, 148, 0.85) 26%,
+        rgba(229, 159, 108, 0.4) 55%,
+        rgba(229, 159, 108, 0) 74%
+      );
+      filter: blur(2px);
+      transition: transform 2.4s var(--ease-cinematic), opacity 2.4s ease;
+    }
+
+    .twilight-mode .sun-orb {
+      transform: translate(-50%, 34%) scale(0.85);
+      opacity: 0.42;
+    }
+
+    .sun-halo {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      width: 110vw;
+      height: 60vh;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        ellipse 60% 55% at 50% 55%,
+        rgba(255, 228, 178, 0.48) 0%,
+        rgba(221, 165, 163, 0.2) 45%,
+        transparent 75%
+      );
+      pointer-events: none;
+      transition: opacity 2.2s ease;
+    }
+
+    .twilight-mode .sun-halo { opacity: 0.35; }
+
+    /* Ocean layer */
+    .ocean-band {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 59.5%;
+      height: 17.5%;
+      background: linear-gradient(
+        180deg,
+        #3F6E8F 0%,
+        #315F83 32%,
+        #2B5676 68%,
+        #487594 100%
+      );
+      overflow: hidden;
+      transition: background 2s ease;
+    }
+
+    .twilight-mode .ocean-band {
+      background: linear-gradient(
+        180deg,
+        #21425E 0%,
+        #1B3751 45%,
+        #254B6B 100%
+      );
+    }
+
+    /* Sun shimmer reflection column on ocean */
+    .ocean-shimmer {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 34% 95% at 50% 10%,
+        rgba(255, 232, 176, 0.65) 0%,
+        rgba(229, 173, 121, 0.32) 38%,
+        transparent 72%
+      );
+      transition: opacity 2s ease;
+    }
+
+    .twilight-mode .ocean-shimmer {
+      background: radial-gradient(
+        ellipse 28% 90% at 50% 10%,
+        rgba(215, 183, 125, 0.42) 0%,
+        rgba(184, 121, 102, 0.18) 42%,
+        transparent 74%
+      );
+    }
+
+    @keyframes waveDrift {
+      0%, 100% { transform: translateX(0) scaleY(1); }
+      50% { transform: translateX(-22px) scaleY(1.12); }
+    }
+
+    .wave-ripple {
+      position: absolute;
+      left: -40px;
+      right: -40px;
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 5%, rgba(255, 240, 206, 0.42) 48%, rgba(255, 240, 206, 0.52) 52%, transparent 95%);
+      animation: waveDrift var(--wd, 7s) ease-in-out infinite;
+    }
+
+    /* Wet sand shoreline & foreground */
+    .beach-sand {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 75%;
+      bottom: 0;
+      background: linear-gradient(
+        180deg,
+        #C1A58A 0%,
+        #B89677 16%,
+        #CFAF8F 44%,
+        #D9C3A5 78%,
+        #C9AE8A 100%
+      );
+      transition: filter 2s ease;
+    }
+
+    .twilight-mode .beach-sand {
+      filter: brightness(0.62) saturate(0.88) hue-rotate(-8deg);
+    }
+
+    /* Shoreline washing foam */
+    @keyframes foamWash {
+      0%, 100% { transform: translateY(-2px) scaleY(0.88); opacity: 0.72; }
+      50% { transform: translateY(10px) scaleY(1.22); opacity: 0.35; }
+    }
+
+    .shore-foam {
+      position: absolute;
+      top: -6px;
+      left: -5%;
+      width: 110%;
+      height: 24px;
+      background: linear-gradient(180deg, rgba(246, 240, 229, 0.85) 0%, rgba(246, 240, 229, 0.25) 60%, transparent 100%);
+      border-radius: 0 0 50% 50% / 0 0 100% 100%;
+      filter: blur(2px);
+      animation: foamWash 6.2s ease-in-out infinite;
+    }
+
+    /* Wet mirror sheen on sand near shoreline */
+    .wet-reflection {
+      position: absolute;
+      top: 0;
+      left: 20%;
+      right: 20%;
+      height: 36%;
+      background: radial-gradient(ellipse 60% 80% at 50% 0%, rgba(247, 211, 152, 0.35), transparent 72%);
+      pointer-events: none;
+    }
+
+    /* Gentle palm tree sway */
+    @keyframes palmSway {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(1.8deg); }
+    }
+
+    .palm-left {
+      transform-origin: bottom left;
+      animation: palmSway 7.5s ease-in-out infinite;
+    }
+
+    .palm-right {
+      transform-origin: bottom right;
+      animation: palmSway 8.8s ease-in-out infinite reverse;
+    }
+
+    /* Footprints appearing behind Affan */
+    .footprint {
+      position: absolute;
+      width: 10px;
+      height: 18px;
+      border-radius: 50% 50% 44% 44% / 58% 58% 42% 42%;
+      background: radial-gradient(ellipse at center, rgba(105, 76, 54, 0.42) 0%, rgba(105, 76, 54, 0.14) 70%, transparent 100%);
+      transform: translate(-50%, -50%) scale(var(--fp-scale, 1)) rotate(var(--fp-rot, 0deg));
+      opacity: 0;
+      transition: opacity 0.9s ease;
+      pointer-events: none;
+    }
+
+    .footprint.visible {
+      opacity: 1;
+    }
+
+    /* Affan character container & approach sequence */
+    #affan-walker {
+      position: absolute;
+      left: 50%;
+      bottom: 8%;
+      width: clamp(190px, 28vw, 310px);
+      transform-origin: bottom center;
+      transform: translate(-50%, -32vh) scale(0.16);
+      filter: blur(4px) brightness(0.75) sepia(0.22);
+      opacity: 0;
+      will-change: transform, opacity, filter;
+      pointer-events: none;
+      z-index: 18;
+    }
+
+    #affan-walker.stage-far {
+      opacity: 0.48;
+      transform: translate(-50%, -29vh) scale(0.19);
+      filter: blur(3.5px) brightness(0.8) sepia(0.2);
+      transition: opacity 1.5s ease, transform 2.2s var(--ease-soft), filter 2s ease;
+    }
+
+    #affan-walker.stage-mid {
+      opacity: 0.82;
+      transform: translate(-50%, -18vh) scale(0.46);
+      filter: blur(1.4px) brightness(0.92) sepia(0.08);
+      transition: transform 2.6s linear, opacity 1.6s ease, filter 2.2s ease;
+    }
+
+    #affan-walker.stage-near {
+      opacity: 1;
+      transform: translate(-50%, -4vh) scale(0.82);
+      filter: blur(0.3px) brightness(0.98) sepia(0.02);
+      transition: transform 2.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 1.8s ease;
+    }
+
+    #affan-walker.stage-arrived {
+      opacity: 1;
+      transform: translate(-50%, 0vh) scale(1);
+      filter: none;
+      pointer-events: auto;
+      transition: transform 1.2s var(--ease-cinematic), filter 0.9s ease;
+    }
+
+    /* Subtle natural walking bob during approach */
+    @keyframes walkBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    #affan-walker.walking .affan-body-bob {
+      animation: walkBob 0.58s ease-in-out infinite;
+    }
+
+    @keyframes idleBreathe {
+      0%, 100% { transform: translateY(0px) scaleY(1); }
+      50% { transform: translateY(-3px) scaleY(1.006); }
+    }
+
+    #affan-walker.stage-arrived .affan-body-bob {
+      animation: idleBreathe 4.2s ease-in-out infinite;
+    }
+
+    /* Gentle glow around the held gift box once arrived */
+    .held-gift-btn {
+      cursor: pointer;
+      transition: transform 0.35s var(--ease-spring), filter 0.35s ease;
+    }
+
+    .held-gift-btn:hover {
+      transform: scale(1.08) translateY(-4px);
+      filter: drop-shadow(0 0 18px rgba(255, 224, 152, 0.85));
+    }
+
+    /* Beach dialogue card */
+    .dialogue-card {
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(251, 247, 238, 0.88);
+      border: 1px solid rgba(215, 183, 125, 0.5);
+      box-shadow: 0 20px 44px -12px rgba(35, 73, 105, 0.28);
+    }
+
+    /* =====================================================================
+       SCENE 04 — GIFT REVEAL TABLETOP
+    ===================================================================== */
+    #scene-gifts {
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 25%, #FCF8F0 0%, #EFE5D3 58%, #E0D0B6 100%);
+    }
+
+    /* Hero 3D-inspired gift box */
+    .hero-gift-stage {
+      perspective: 1200px;
+      cursor: pointer;
+      transition: transform 0.4s var(--ease-spring);
+    }
+
+    .hero-gift-stage:hover .gift-assembly:not(.unwrapping):not(.opened) {
+      transform: translateY(-6px) rotateX(6deg) rotateY(-4deg);
+    }
+
+    .gift-assembly {
+      position: relative;
+      width: 240px;
+      height: 220px;
+      margin: 0 auto;
+      transform-style: preserve-3d;
+      transition: transform 0.7s var(--ease-cinematic), opacity 0.7s ease;
+    }
+
+    @media (min-width: 640px) {
+      .gift-assembly {
+        width: 270px;
+        height: 246px;
+      }
+    }
+
+    /* Soft interior radial golden light */
+    .gift-light-bloom {
+      position: absolute;
+      left: 50%;
+      top: 40%;
+      width: 280px;
+      height: 280px;
+      transform: translate(-50%, -50%) scale(0.3);
+      border-radius: 999px;
+      background: radial-gradient(
+        circle,
+        rgba(255, 245, 212, 0.95) 0%,
+        rgba(215, 183, 125, 0.55) 35%,
+        rgba(221, 165, 163, 0.16) 62%,
+        transparent 75%
+      );
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.1s ease, transform 1.3s var(--ease-cinematic);
+    }
+
+    .gift-assembly.unwrapping .gift-light-bloom,
+    .gift-assembly.opened .gift-light-bloom {
+      opacity: 1;
+      transform: translate(-50%, -55%) scale(1.45);
+    }
+
+    .gift-lid-group {
+      transform-origin: center 52%;
+      transition: transform 1.1s var(--ease-cinematic), opacity 0.8s ease 0.3s;
+      will-change: transform, opacity;
+    }
+
+    .gift-ribbon-bow {
+      transform-origin: center 44%;
+      transition: transform 0.75s var(--ease-cinematic), opacity 0.6s ease;
+    }
+
+    .gift-assembly.unwrapping .gift-ribbon-bow {
+      transform: translateY(-38px) scale(1.15) rotate(-12deg);
+      opacity: 0;
+    }
+
+    .gift-assembly.unwrapping .gift-lid-group {
+      transform: translateY(-105px) rotate(-14deg) scale(0.95);
+      opacity: 0;
+      transition-delay: 0.25s;
+    }
+
+    .gift-assembly.opened {
+      opacity: 0;
+      transform: scale(0.85) translateY(20px);
+      pointer-events: none;
+    }
+
+    /* Individual Keepsake Cards */
+    .keepsake-card {
+      position: relative;
+      background: rgba(251, 247, 238, 0.82);
+      border: 1px solid rgba(184, 121, 102, 0.2);
+      box-shadow: 0 18px 40px -18px rgba(62, 46, 38, 0.24);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: transform 0.45s var(--ease-spring), box-shadow 0.45s ease, border-color 0.35s ease;
+      cursor: pointer;
+    }
+
+    .keepsake-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(215, 183, 125, 0.75);
+      box-shadow: 0 28px 50px -20px rgba(62, 46, 38, 0.3), 0 0 0 1px rgba(215, 183, 125, 0.35);
+    }
+
+    .keepsake-card:active {
+      transform: translateY(-3px) scale(0.985);
+    }
+
+    .keepsake-item-enter {
+      opacity: 0;
+      transform: translateY(34px) scale(0.92);
+      transition: opacity 0.85s var(--ease-cinematic), transform 0.9s var(--ease-spring);
+    }
+
+    .keepsake-item-enter.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    @keyframes gentleFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .float-slow { animation: gentleFloatSlow 4.8s ease-in-out infinite; }
+    .float-slow-2 { animation: gentleFloatSlow 5.4s ease-in-out infinite 0.7s; }
+    .float-slow-3 { animation: gentleFloatSlow 5.1s ease-in-out infinite 1.3s; }
+
+    /* =====================================================================
+       OVERLAY MODALS (BUNNY, LETTER, DONUTS)
+    ===================================================================== */
+    .story-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      background: rgba(35, 73, 105, 0.36);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.45s var(--ease-cinematic), visibility 0.45s var(--ease-cinematic);
+    }
+
+    .story-modal.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .story-modal-panel {
+      width: 100%;
+      max-height: 92dvh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transform: translateY(28px) scale(0.95);
+      opacity: 0;
+      transition: transform 0.55s var(--ease-spring), opacity 0.45s ease;
+    }
+
+    .story-modal.open .story-modal-panel {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+
+    /* Decorative washi tape strips for scrapbook bunny */
+    .washi-tape {
+      position: absolute;
+      width: 82px;
+      height: 24px;
+      background: rgba(221, 165, 163, 0.42);
+      backdrop-filter: blur(1px);
+      border-left: 1px dashed rgba(255, 255, 255, 0.55);
+      border-right: 1px dashed rgba(255, 255, 255, 0.55);
+      box-shadow: 0 2px 6px rgba(62, 46, 38, 0.08);
+      pointer-events: none;
+    }
+
+    .washi-gold {
+      background: rgba(215, 183, 125, 0.42);
+    }
+
+    /* Handwritten ruled paper for Letter modal */
+    .letter-paper {
+      position: relative;
+      background-color: #FCF8F0;
+      background-image:
+        linear-gradient(90deg, transparent 34px, rgba(184, 121, 102, 0.14) 34px, rgba(184, 121, 102, 0.14) 35px, transparent 35px),
+        repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 31px,
+          rgba(49, 95, 131, 0.08) 31px,
+          rgba(49, 95, 131, 0.08) 32px
+        );
+      box-shadow:
+        0 30px 60px -20px rgba(35, 73, 105, 0.35),
+        0 2px 0 #ECE2CF,
+        0 8px 20px -10px rgba(62, 46, 38, 0.18);
+    }
+
+    @media (max-width: 640px) {
+      .letter-paper {
+        background-image:
+          repeating-linear-gradient(
+            to bottom,
+            transparent 0px,
+            transparent 29px,
+            rgba(49, 95, 131, 0.08) 29px,
+            rgba(49, 95, 131, 0.08) 30px
+          );
+      }
+    }
+
+    /* Unfolding letter crease shadow */
+    .letter-crease {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(89, 68, 56, 0.09), transparent);
+      box-shadow: 0 2px 8px rgba(89, 68, 56, 0.05);
+      pointer-events: none;
+    }
+
+    /* =====================================================================
+       J.CO-INSPIRED DONUT BOX & 12 DONUTS
+    ===================================================================== */
+    .donut-box-shell {
+      background: linear-gradient(160deg, #4B392F 0%, #3A2B23 100%);
+      border: 2px solid #6E5445;
+      box-shadow:
+        0 30px 65px -20px rgba(35, 25, 20, 0.55),
+        inset 0 2px 10px rgba(255, 240, 218, 0.1);
+    }
+
+    .donut-box-tray {
+      background: linear-gradient(180deg, #F5ECDC 0%, #EBDCC3 100%);
+      box-shadow: inset 0 6px 18px rgba(62, 46, 38, 0.18);
+    }
+
+    .donut-slot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.35s var(--ease-spring), filter 0.35s ease;
+    }
+
+    /* Subtle fluted pastry liner beneath each donut */
+    .donut-liner {
+      position: relative;
+      width: 100%;
+      max-width: 112px;
+      aspect-ratio: 1 / 1;
+      border-radius: 999px;
+      background: radial-gradient(circle, #FFFBF2 58%, #E6D8BF 100%);
+      box-shadow:
+        0 4px 10px rgba(62, 46, 38, 0.14),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: box-shadow 0.35s ease, transform 0.38s var(--ease-spring);
+    }
+
+    .donut-slot:hover .donut-liner {
+      transform: translateY(-7px) scale(1.07);
+      box-shadow:
+        0 14px 22px -4px rgba(62, 46, 38, 0.25),
+        0 0 0 2.5px rgba(215, 183, 125, 0.85);
+    }
+
+    .donut-slot:active .donut-liner {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .donut-slot.discovered .donut-liner {
+      box-shadow:
+        0 5px 12px rgba(62, 46, 38, 0.14),
+        0 0 0 2px rgba(184, 121, 102, 0.45);
+    }
+
+    .donut-check {
+      position: absolute;
+      top: 0;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #D7B77D, #B87966);
+      color: #FFFDF8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 8px rgba(62, 46, 38, 0.28);
+      transform: scale(0);
+      transition: transform 0.4s var(--ease-spring);
+      z-index: 4;
+    }
+
+    .donut-slot.discovered .donut-check {
+      transform: scale(1);
+    }
+
+    .donut-special-ring {
+      position: absolute;
+      inset: -4px;
+      border-radius: 999px;
+      border: 1.5px dashed rgba(215, 183, 125, 0.78);
+      pointer-events: none;
+      animation: slowSpin 18s linear infinite;
+    }
+
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Inner Wish Pop-up Card inside Donut modal */
+    #wish-popup {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(42, 30, 24, 0.46);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    #wish-popup.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    #wish-card-inner {
+      transform: translateY(20px) scale(0.94);
+      transition: transform 0.45s var(--ease-spring);
+    }
+
+    #wish-popup.open #wish-card-inner {
+      transform: translateY(0) scale(1);
+    }
+
+    /* Twelve-wishes completion ribbon */
+    #wishes-complete-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 72;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      background: rgba(35, 73, 105, 0.52);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.55s ease, visibility 0.55s ease;
+    }
+
+    #wishes-complete-overlay.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    /* =====================================================================
+       SCENE 08 — FINAL TWILIGHT FADE SEQUENCE
+    ===================================================================== */
+    .final-line {
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 1s var(--ease-cinematic), transform 1s var(--ease-cinematic);
+    }
+
+    #scene-final.active .final-line.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(89, 68, 56, 0.05); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(184, 121, 102, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(184, 121, 102, 0.55); }
+
+    /* =====================================================================
+       PREFERS-REDUCED-MOTION RESPECT
+    ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.15s !important;
+      }
+      .ticket-wrapper, .palm-left, .palm-right, .wave-ripple, .shore-foam, .float-slow, .float-slow-2, .float-slow-3, .donut-special-ring, .star-dot {
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="relative">
+
+  <!-- Inline SVG Noise Grain Overlay (zero external/base64 image) -->
+  <svg id="grain-overlay" width="100%" height="100%" aria-hidden="true">
+    <filter id="paperNoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.72" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#paperNoise)" />
+  </svg>
+
+  <!-- Global Particle & Confetti Canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimal Persistent Navigation / Sound HUD -->
+  <header id="hud" aria-label="Experience controls">
+    <div id="hud-brand" class="hud-pill rounded-full px-3.5 py-1.5 flex items-center gap-2 opacity-0 transition-opacity duration-700">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#D7B77D]"></span>
+      <span class="font-meta text-[11px] uppercase tracking-[0.18em] font-medium">A Little World for Sara</span>
+    </div>
+
+    <div class="flex items-center gap-2">
+      <!-- Sound toggle button (procedural Web Audio, no external URLs) -->
+      <button
+        id="sound-toggle"
+        type="button"
+        class="hud-pill rounded-full w-10 h-10 flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        aria-label="Toggle subtle sound effects"
+        title="Toggle subtle sound effects"
+      >
+        <svg id="sound-icon-on" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="sound-icon-off" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       SCENE 01 — THE ADMISSION TICKET
+  ====================================================================== -->
+  <main id="scene-ticket" class="scene active flex flex-col items-center justify-center px-4 py-10 sm:px-8" aria-label="Scene 1: Admission Ticket">
+    <!-- Decorative botanical line sprigs framing the background -->
+    <svg class="pointer-events-none fixed -top-8 -left-10 w-56 sm:w-80 opacity-20 text-[#315F83]" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <path d="M10 10 C70 60, 120 90, 175 185" stroke="currentColor" stroke-width="1.4" />
+      <ellipse cx="75" cy="48" rx="18" ry="8" transform="rotate(32 75 48)" fill="currentColor" opacity="0.28" />
+      <ellipse cx="62" cy="84" rx="20" ry="8" transform="rotate(-14 62 84)" fill="currentColor" opacity="0.22" />
+      <ellipse cx="115" cy="96" rx="21" ry="8.5" transform="rotate(42 115 96)" fill="currentColor" opacity="0.26" />
+      <ellipse cx="104" cy="134" rx="19" ry="7.5" transform="rotate(-8 104 134)" fill="currentColor" opacity="0.2" />
+      <ellipse cx="148" cy="144" rx="17" ry="7" transform="rotate(52 148 144)" fill="currentColor" opacity="0.24" />
+    </svg>
+    <svg class="pointer-events-none fixed -bottom-10 -right-10 w-56 sm:w-80 opacity-25 text-[#B87966]" viewBox="0 0 240 240" fill="none" aria-hidden="true">
+      <path d="M230 230 C170 180, 118 148, 66 56" stroke="currentColor" stroke-width="1.4" />
+      <ellipse cx="164" cy="186" rx="18" ry="8" transform="rotate(28 164 186)" fill="currentColor" opacity="0.26" />
+      <ellipse cx="176" cy="148" rx="19" ry="7.5" transform="rotate(-16 176 148)" fill="currentColor" opacity="0.2" />
+      <ellipse cx="122" cy="142" rx="20" ry="8.5" transform="rotate(38 122 142)" fill="currentColor" opacity="0.25" />
+      <ellipse cx="132" cy="102" rx="17" ry="7" transform="rotate(-10 132 102)" fill="currentColor" opacity="0.18" />
+    </svg>
+
+    <!-- Subtle top intro tag -->
+    <div class="mb-6 sm:mb-8 text-center">
+      <p class="font-meta text-[11px] sm:text-xs uppercase tracking-[0.28em] text-[#315F83]/80">
+        Edition 2026 &nbsp;·&nbsp; Gorontalo
+      </p>
+    </div>
+
+    <!-- Physical Keepsake Ticket -->
+    <div class="ticket-stage">
+      <div id="ticket-wrapper" class="ticket-wrapper" role="region" aria-label="Tear-away birthday admission ticket">
+
+        <!-- LEFT MAIN BODY -->
+        <div class="ticket-half ticket-left p-2.5 sm:p-4 relative">
+          <div class="ticket-inner-frame rounded-xl p-4 sm:p-7 h-full flex flex-col justify-between min-h-[250px] sm:min-h-[296px]">
+
+            <!-- Top Row -->
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="font-meta text-[9px] sm:text-[10px] uppercase tracking-[0.26em] text-[#B87966] font-semibold block">
+                  A Special Admission
+                </span>
+                <p class="font-meta text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.2em] text-[#594438]/60 mt-1">
+                  This little world belongs to
+                </p>
+              </div>
+              <!-- Delicate compass/sun SVG emblem -->
+              <svg class="w-7 h-7 sm:w-9 sm:h-9 text-[#D7B77D] shrink-0" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                <circle cx="20" cy="20" r="15" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2.5" />
+                <circle cx="20" cy="20" r="5" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1" />
+                <path d="M20 3 V9 M20 31 V37 M3 20 H9 M31 20 H37" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <!-- Recipient Name Hero -->
+            <div class="my-4 sm:my-6">
+              <h1 class="font-serif-ed text-[1.7rem] sm:text-[2.45rem] leading-[1.06] font-semibold text-[#234969] tracking-[-0.01em]">
+                Sara Anjeli<br />
+                <span class="italic font-medium text-[#594438]">P. Firmansyah</span>
+              </h1>
+              <div class="w-14 h-[1px] bg-gradient-to-r from-[#D7B77D] to-transparent my-3"></div>
+              <p class="font-meta text-[9px] sm:text-[10px] uppercase tracking-[0.18em] text-[#594438]/80 leading-relaxed max-w-[330px]">
+                One Day. One Special Person. Many Little Surprises.
+              </p>
+            </div>
+
+            <!-- Bottom Row -->
+            <div class="flex flex-wrap items-end justify-between gap-2 pt-3 border-t border-[#594438]/15">
+              <div>
+                <span class="font-meta text-[8px] sm:text-[9px] uppercase tracking-[0.22em] text-[#594438]/55 block">Issued By</span>
+                <span class="font-serif-ed text-sm sm:text-base font-semibold tracking-[0.04em] text-[#594438]">Affan Setiawan Thaib</span>
+              </div>
+              <div class="text-right">
+                <span class="font-meta text-[8px] sm:text-[9px] uppercase tracking-[0.22em] text-[#B87966] block">Serial No.</span>
+                <span class="font-meta text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] text-[#315F83]">2312-SR-26</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive vertical tear track sitting precisely on the seam -->
+          <div
+            id="tear-zone"
+            class="tear-track-zone"
+            role="slider"
+            tabindex="0"
+            aria-label="Drag straight down to tear the ticket"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="tear-progress-line" class="tear-progress-line"></div>
+            <div id="tear-handle" class="tear-handle" title="Drag down along perforation to tear">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="17 14 12 19 7 14"></polyline>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT PERFORATED STUB -->
+        <div class="ticket-half ticket-right p-2.5 sm:p-3.5 relative flex flex-col justify-between items-center text-center">
+          <div class="ticket-perforation-dots" aria-hidden="true"></div>
+
+          <div class="pt-3 sm:pt-4 w-full flex flex-col items-center">
+            <span class="font-meta text-[8px] sm:text-[9px] uppercase tracking-[0.22em] text-[#594438]/60">Admit One</span>
+            <span class="font-serif-ed text-[2.2rem] sm:text-[3rem] font-semibold leading-none text-[#315F83] mt-2">23</span>
+            <span class="font-meta text-[10px] sm:text-xs uppercase tracking-[0.22em] font-semibold text-[#B87966] mt-1">December</span>
+            <span class="font-meta text-[9px] tracking-[0.28em] text-[#594438]/50 mt-0.5">2026</span>
+          </div>
+
+          <!-- Faux barcode lines rendered cleanly in CSS -->
+          <div class="w-full px-2 sm:px-3 my-3">
+            <div class="h-8 sm:h-10 w-full flex items-stretch justify-center gap-[2px] opacity-65" aria-hidden="true">
+              <span class="w-[2px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[3px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438] opacity-0"></span>
+              <span class="w-[2px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[3px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[2px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[2px] bg-[#594438]"></span>
+              <span class="w-[3px] bg-[#594438]"></span>
+              <span class="w-[1px] bg-[#594438]"></span>
+              <span class="w-[2px] bg-[#594438]"></span>
+            </div>
+            <p class="font-meta text-[7.5px] sm:text-[8.5px] uppercase tracking-[0.2em] text-[#594438]/55 mt-1.5">
+              Tear Here ↓
+            </p>
+          </div>
+
+          <div class="pb-2">
+            <span class="font-script-note text-base sm:text-lg text-[#B87966]">for Sara</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Poetic Instruction & Live Drag Feedback -->
+    <div class="mt-8 sm:mt-10 text-center space-y-3 max-w-md px-4">
+      <p class="font-script-note text-2xl sm:text-[1.75rem] text-[#594438]">
+        “Some memories are meant to be opened.”
+      </p>
+      <p id="tear-hint-text" class="font-meta text-[11px] uppercase tracking-[0.18em] text-[#315F83]/85">
+        Drag straight down along the perforation to tear
+      </p>
+
+      <!-- Accessible alternative for users who cannot drag -->
+      <div class="pt-2">
+        <button
+          id="ticket-accessible-btn"
+          type="button"
+          class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-sans-ui font-medium text-[#594438]/75 border border-[#594438]/20 bg-[#FBF7EE]/60 hover:bg-[#FBF7EE] hover:text-[#234969] hover:border-[#D7B77D] transition-all focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        >
+          <span>Prefer to tap? Open ticket</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       SCENE 02 — THE SIGNATURE
+  ====================================================================== -->
+  <section id="scene-signature" class="scene flex flex-col items-center justify-center px-6 text-center" aria-label="Scene 2: Creator Signature">
+    <div class="max-w-xl mx-auto flex flex-col items-center">
+      <p id="sig-1" class="sig-line font-serif-ed italic text-3xl sm:text-5xl text-[#234969] leading-tight">
+        “Well, Sara. You made it.”
+      </p>
+
+      <div id="sig-div" class="sig-divider my-7 sm:my-9"></div>
+
+      <p id="sig-2" class="sig-line font-meta text-[11px] sm:text-xs uppercase tracking-[0.26em] text-[#594438]/80">
+        Made with a little effort and a lot of thought.
+      </p>
+
+      <h2 id="sig-3" class="sig-line font-serif-ed text-2xl sm:text-4xl font-semibold tracking-[0.06em] text-[#594438] mt-3 uppercase">
+        Affan Setiawan Thaib
+      </h2>
+
+      <p id="sig-4" class="sig-line font-script-note text-xl sm:text-2xl text-[#B87966] mt-5 leading-snug max-w-md">
+        “Yes, the professional tukang PHP finally delivered something.”
+      </p>
+
+      <!-- Subtle auto-transition indicator & manual continue -->
+      <div id="sig-5" class="sig-line mt-10 flex flex-col items-center gap-4">
+        <div class="w-36 h-[2px] rounded-full bg-[#594438]/12 overflow-hidden">
+          <div id="sig-progress-bar" class="sig-progress-bar h-full bg-gradient-to-r from-[#D7B77D] to-[#B87966]"></div>
+        </div>
+        <button
+          id="sig-continue-btn"
+          type="button"
+          class="font-meta text-[10px] uppercase tracking-[0.24em] text-[#315F83] hover:text-[#B87966] transition-colors py-2 px-4 rounded-full focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        >
+          Walk toward the beach →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SCENE 03 — THE GOLDEN HOUR BEACH (WITH CHARACTER ENTRANCE)
+       Also seamlessly transforms into twilight for Scene 08!
+  ====================================================================== -->
+  <section id="scene-beach" class="scene" aria-label="Scene 3: Golden Hour Beach">
+    <div id="beach-env" class="beach-environment">
+      <!-- Skies -->
+      <div class="sky-layer sky-golden"></div>
+      <div class="sky-layer sky-twilight"></div>
+
+      <!-- Stars (revealed in twilight mode) -->
+      <div id="beach-stars" class="stars-layer" aria-hidden="true"></div>
+
+      <!-- Atmospheric haze & low sun -->
+      <div class="sun-halo"></div>
+      <div class="sun-orb"></div>
+
+      <!-- Distant misty clouds -->
+      <svg class="absolute top-[22%] left-0 w-full h-36 opacity-40 pointer-events-none" viewBox="0 0 1200 180" preserveAspectRatio="none" aria-hidden="true">
+        <ellipse cx="220" cy="95" rx="190" ry="26" fill="#F6E5CC" />
+        <ellipse cx="290" cy="84" rx="120" ry="22" fill="#FFF3E0" opacity="0.7" />
+        <ellipse cx="940" cy="70" rx="230" ry="24" fill="#F2D7BC" opacity="0.8" />
+        <ellipse cx="860" cy="58" rx="135" ry="18" fill="#FFF5E6" opacity="0.65" />
+      </svg>
+
+      <!-- Distant coastal headland silhouette (subtle Tomini/Gorontalo coast feel) -->
+      <svg class="absolute top-[52.5%] left-0 w-full h-[9%] pointer-events-none opacity-45" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 120 L0 88 Q120 42 290 78 Q420 96 540 105 L960 108 Q1120 62 1265 48 Q1375 38 1440 72 L1440 120 Z" fill="#4E667A" />
+      </svg>
+
+      <!-- Calm Ocean Band -->
+      <div class="ocean-band">
+        <div class="ocean-shimmer"></div>
+        <div class="wave-ripple" style="top:18%; --wd: 7.4s;"></div>
+        <div class="wave-ripple" style="top:38%; --wd: 6.1s; opacity:0.65;"></div>
+        <div class="wave-ripple" style="top:61%; --wd: 8.2s; opacity:0.8;"></div>
+        <div class="wave-ripple" style="top:84%; --wd: 5.5s; opacity:0.55;"></div>
+      </div>
+
+      <!-- Wet Sand Foreground & Shoreline Foam -->
+      <div class="beach-sand">
+        <div class="wet-reflection"></div>
+        <div class="shore-foam"></div>
+
+        <!-- Footprints container populated dynamically as Affan approaches -->
+        <div id="footprints-layer" class="absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+      </div>
+
+      <!-- Palm Tree Silhouettes Left & Right -->
+      <svg class="palm-left pointer-events-none absolute -left-8 sm:-left-4 bottom-[19%] w-36 sm:w-64 lg:w-80 text-[#2E383E] opacity-85" viewBox="0 0 260 320" fill="none" aria-hidden="true">
+        <path d="M10 320 Q42 210 88 92" stroke="currentColor" stroke-width="14" stroke-linecap="round" />
+        <path d="M88 92 Q45 55 4 74 Q50 76 88 92 Z" fill="currentColor" />
+        <path d="M88 92 Q78 24 28 8 Q68 42 88 92 Z" fill="currentColor" />
+        <path d="M88 92 Q126 16 178 18 Q132 45 88 92 Z" fill="currentColor" />
+        <path d="M88 92 Q158 58 214 96 Q152 82 88 92 Z" fill="currentColor" />
+        <path d="M88 92 Q132 126 166 164 Q120 124 88 92 Z" fill="currentColor" />
+        <path d="M88 92 Q42 122 18 158 Q56 116 88 92 Z" fill="currentColor" />
+      </svg>
+
+      <svg class="palm-right pointer-events-none absolute -right-10 sm:-right-4 bottom-[17%] w-36 sm:w-64 lg:w-80 text-[#2E383E] opacity-80" viewBox="0 0 260 320" fill="none" aria-hidden="true">
+        <path d="M250 320 Q218 206 168 88" stroke="currentColor" stroke-width="13" stroke-linecap="round" />
+        <path d="M168 88 Q210 52 252 68 Q208 70 168 88 Z" fill="currentColor" />
+        <path d="M168 88 Q182 22 228 12 Q186 44 168 88 Z" fill="currentColor" />
+        <path d="M168 88 Q128 14 78 24 Q126 48 168 88 Z" fill="currentColor" />
+        <path d="M168 88 Q98 62 48 104 Q108 86 168 88 Z" fill="currentColor" />
+        <path d="M168 88 Q118 122 92 158 Q134 118 168 88 Z" fill="currentColor" />
+        <path d="M168 88 Q212 122 238 156 Q198 118 168 88 Z" fill="currentColor" />
+      </svg>
+
+      <!-- ===============================================================
+           STYLIZED ILLUSTRATED CHARACTER: AFFAN SETIAWAN THAIB
+           Young male teenager • Short textured dark hair • Brown oversized
+           jacket • White inner T-shirt • Cream/light beige trousers • Calm
+           friendly expression • Holding wrapped gift box
+      ================================================================ -->
+      <div id="affan-walker" aria-label="Affan holding a birthday gift">
+        <div class="affan-body-bob relative flex flex-col items-center">
+          <!-- Ground contact shadow -->
+          <div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-[72%] h-5 rounded-full bg-[#3A281E]/30 blur-md"></div>
+
+          <svg id="affan-svg" class="w-full h-auto relative z-10 overflow-visible" viewBox="0 0 280 430" fill="none" role="img" aria-label="Stylized illustration of Affan Setiawan Thaib wearing a brown oversized jacket, white T-shirt, and cream trousers">
+            <defs>
+              <!-- Skin shading gradient with warm golden-hour key light -->
+              <linearGradient id="skinTone" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D9A882" />
+                <stop offset="55%" stop-color="#C6916A" />
+                <stop offset="100%" stop-color="#AB7650" />
+              </linearGradient>
+              <linearGradient id="skinHighlight" x1="0.5" y1="0" x2="0.5" y2="1">
+                <stop offset="0%" stop-color="#ECC29F" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#C6916A" stop-opacity="0" />
+              </linearGradient>
+
+              <!-- Hair gradient -->
+              <linearGradient id="hairDark" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#352B27" />
+                <stop offset="45%" stop-color="#221B18" />
+                <stop offset="100%" stop-color="#171210" />
+              </linearGradient>
+
+              <!-- Brown oversized jacket gradients -->
+              <linearGradient id="jacketMain" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#765846" />
+                <stop offset="50%" stop-color="#594438" />
+                <stop offset="100%" stop-color="#433128" />
+              </linearGradient>
+              <linearGradient id="jacketLapel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#846450" />
+                <stop offset="100%" stop-color="#4E3B30" />
+              </linearGradient>
+
+              <!-- White inner T-shirt -->
+              <linearGradient id="innerTee" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#FAF6EE" />
+                <stop offset="100%" stop-color="#DFD5C5" />
+              </linearGradient>
+
+              <!-- Cream / light beige trousers -->
+              <linearGradient id="trousersGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#DFCEB4" />
+                <stop offset="50%" stop-color="#EFE2CC" />
+                <stop offset="100%" stop-color="#C9B496" />
+              </linearGradient>
+
+              <!-- Rim light glow for golden hour -->
+              <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="#FFDCA2" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#FFDCA2" stop-opacity="0" />
+              </linearGradient>
+            </defs>
+
+            <!-- LEGS & CREAM TROUSERS -->
+            <g>
+              <!-- Left trouser leg -->
+              <path d="M102 258 L93 386 Q107 394 126 388 L138 282 Z" fill="url(#trousersGrad)" />
+              <path d="M102 258 L93 386 L104 389 L115 280 Z" fill="#C4AD8E" opacity="0.45" />
+              <!-- Subtle fold lines -->
+              <path d="M100 326 Q116 322 128 330" stroke="#B79E7F" stroke-width="1.2" opacity="0.55" />
+              <path d="M98 364 Q112 360 124 366" stroke="#B79E7F" stroke-width="1.2" opacity="0.55" />
+
+              <!-- Right trouser leg -->
+              <path d="M142 282 L152 388 Q172 394 186 386 L178 258 Z" fill="url(#trousersGrad)" />
+              <path d="M178 258 L186 386 L174 389 L162 276 Z" fill="#B69D7C" opacity="0.42" />
+              <path d="M152 328 Q166 324 180 332" stroke="#B79E7F" stroke-width="1.2" opacity="0.55" />
+
+              <!-- Clean minimal sneakers -->
+              <path d="M89 388 Q90 403 108 406 L128 405 Q134 398 128 389 L106 386 Z" fill="#F6F0E5" stroke="#C9B496" stroke-width="1" />
+              <path d="M89 400 L130 400 L129 405 L93 405 Z" fill="#B8A286" opacity="0.6" />
+              <path d="M150 389 Q145 398 152 405 L173 406 Q191 403 191 388 L174 386 Z" fill="#F6F0E5" stroke="#C9B496" stroke-width="1" />
+              <path d="M150 400 L190 400 L187 405 L152 405 Z" fill="#B8A286" opacity="0.6" />
+            </g>
+
+            <!-- TORSO: WHITE INNER TEE + BROWN OVERSIZED JACKET -->
+            <g>
+              <!-- White inner T-shirt -->
+              <path d="M116 132 L164 132 L169 266 L111 266 Z" fill="url(#innerTee)" />
+              <!-- Crew neck collar -->
+              <path d="M122 132 Q140 148 158 132" stroke="#D1C3AF" stroke-width="3.2" fill="none" />
+
+              <!-- Back shadow inside jacket -->
+              <path d="M84 140 Q140 120 196 140 L205 268 L75 268 Z" fill="#3B2B23" opacity="0.25" />
+
+              <!-- Left oversized jacket panel -->
+              <path d="M80 146 Q94 128 124 130 L128 274 L74 268 Q68 205 80 146 Z" fill="url(#jacketMain)" />
+              <!-- Left jacket collar/lapel -->
+              <path d="M119 130 L129 194 L106 184 L106 138 Z" fill="url(#jacketLapel)" />
+              <!-- Golden-hour rim edge highlight left shoulder -->
+              <path d="M80 146 Q94 129 118 130" stroke="#F8D29C" stroke-width="2.6" stroke-linecap="round" opacity="0.7" />
+              <!-- Pocket seam -->
+              <path d="M84 232 L116 232" stroke="#3D2D24" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+              <!-- Jacket button -->
+              <circle cx="119" cy="212" r="3" fill="#3A2A22" />
+              <circle cx="119" cy="242" r="3" fill="#3A2A22" />
+
+              <!-- Right oversized jacket panel -->
+              <path d="M200 146 Q186 128 156 130 L152 274 L206 268 Q212 205 200 146 Z" fill="url(#jacketMain)" />
+              <!-- Right jacket collar/lapel -->
+              <path d="M161 130 L151 194 L174 184 L174 138 Z" fill="url(#jacketLapel)" />
+              <!-- Golden-hour rim highlight right shoulder -->
+              <path d="M200 146 Q186 129 162 130" stroke="#F8D29C" stroke-width="2.6" stroke-linecap="round" opacity="0.65" />
+              <path d="M164 232 L196 232" stroke="#3D2D24" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+            </g>
+
+            <!-- NECK & HEAD -->
+            <g>
+              <!-- Neck -->
+              <path d="M127 110 L153 110 L156 136 Q140 146 124 136 Z" fill="#B9825A" />
+              <!-- Soft jawline chin shadow -->
+              <ellipse cx="140" cy="118" rx="14" ry="8" fill="#8C5B3A" opacity="0.32" />
+
+              <!-- Ears -->
+              <ellipse cx="107" cy="86" rx="6" ry="11" fill="#BF8860" />
+              <ellipse cx="173" cy="86" rx="6" ry="11" fill="#BF8860" />
+
+              <!-- Face shape (natural young male proportions) -->
+              <path d="M108 76 C108 46, 172 46, 172 76 C172 104, 159 124, 140 126 C121 124, 108 104, 108 76 Z" fill="url(#skinTone)" />
+              <!-- Subtle warm forehead/cheek highlight -->
+              <ellipse cx="140" cy="68" rx="22" ry="16" fill="url(#skinHighlight)" />
+              <ellipse cx="122" cy="96" rx="8" ry="5" fill="#DDA5A3" opacity="0.22" />
+              <ellipse cx="158" cy="96" rx="8" ry="5" fill="#DDA5A3" opacity="0.22" />
+
+              <!-- Eyebrows (calm, relaxed) -->
+              <path d="M119 77 Q127 74 134 77" stroke="#2B211D" stroke-width="2.6" stroke-linecap="round" fill="none" />
+              <path d="M146 77 Q153 74 161 77" stroke="#2B211D" stroke-width="2.6" stroke-linecap="round" fill="none" />
+
+              <!-- Eyes (warm, friendly) -->
+              <ellipse cx="127" cy="86" rx="3.4" ry="3.8" fill="#231B17" />
+              <circle cx="128.2" cy="84.6" r="1.2" fill="#FFFDF8" />
+              <ellipse cx="153" cy="86" rx="3.4" ry="3.8" fill="#231B17" />
+              <circle cx="154.2" cy="84.6" r="1.2" fill="#FFFDF8" />
+
+              <!-- Subtle nose bridge -->
+              <path d="M140 85 Q138 96 142 99 Q139 101 136 99" stroke="#9F6B46" stroke-width="1.6" stroke-linecap="round" fill="none" opacity="0.7" />
+
+              <!-- Calm, genuine warm smile -->
+              <path d="M130 107 Q140 115 150 107" stroke="#8C523E" stroke-width="2.2" stroke-linecap="round" fill="none" />
+
+              <!-- Short naturally textured dark hair -->
+              <path d="M105 80 C102 52, 114 34, 140 32 C166 34, 178 52, 175 80 C172 68, 165 61, 158 60 C150 64, 143 58, 136 62 C128 57, 120 63, 113 60 C109 64, 107 71, 105 80 Z" fill="url(#hairDark)" />
+              <!-- Textured fringe tufts -->
+              <path d="M116 54 Q126 66 132 58 Q140 70 148 56 Q155 66 164 56" stroke="#181210" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.55" />
+              <path d="M110 49 Q134 30 164 44" stroke="#EBC18B" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.38" />
+            </g>
+
+            <!-- OVERSIZED ARMS (swapped softly when holding gift vs relaxed twilight) -->
+            <g id="affan-arms-holding">
+              <!-- Left sleeve reaching forward -->
+              <path d="M80 148 C60 178, 62 216, 94 226 L108 206 C88 198, 90 182, 98 164 Z" fill="url(#jacketMain)" />
+              <!-- Right sleeve reaching forward -->
+              <path d="M200 148 C220 178, 218 216, 186 226 L172 206 C192 198, 190 182, 182 164 Z" fill="url(#jacketMain)" />
+              <!-- Hands gently holding the gift box -->
+              <ellipse cx="101" cy="216" rx="10" ry="8" fill="#C6916A" />
+              <ellipse cx="179" cy="216" rx="10" ry="8" fill="#C6916A" />
+
+              <!-- Held Wrapped Gift Box (Clickable Trigger!) -->
+              <g id="affan-held-gift" class="held-gift-btn" role="button" tabindex="0" aria-label="Tap the gift box to open it">
+                <!-- Ambient warm halo behind held box -->
+                <circle cx="140" cy="212" r="48" fill="#F8D99B" opacity="0.22" />
+                <!-- Box shadow -->
+                <rect x="103" y="190" width="74" height="52" rx="6" fill="#3B2B23" opacity="0.25" transform="translate(0, 6)" />
+                <!-- Box body (warm ivory wrapping paper) -->
+                <rect x="103" y="190" width="74" height="50" rx="5" fill="#F6F0E5" stroke="#D9C3A5" stroke-width="1.2" />
+                <!-- Lid -->
+                <rect x="99" y="182" width="82" height="16" rx="4" fill="#FCF8F0" stroke="#D9C3A5" stroke-width="1.2" />
+                <!-- Muted rose & gold ribbon vertical -->
+                <rect x="134" y="182" width="12" height="58" fill="#DDA5A3" />
+                <rect x="139" y="182" width="2" height="58" fill="#D7B77D" opacity="0.8" />
+                <!-- Ribbon horizontal on lid -->
+                <rect x="99" y="188" width="82" height="5" fill="#D7B77D" opacity="0.8" />
+                <!-- Sculpted bow knot -->
+                <path d="M140 182 C126 164, 110 170, 122 182 Z" fill="#DDA5A3" stroke="#C48784" stroke-width="0.8" />
+                <path d="M140 182 C154 164, 170 170, 158 182 Z" fill="#DDA5A3" stroke="#C48784" stroke-width="0.8" />
+                <circle cx="140" cy="181" r="4.5" fill="#D7B77D" />
+              </g>
+            </g>
+
+            <!-- Relaxed twilight standing arms (shown in Scene 08 after gift is opened) -->
+            <g id="affan-arms-relaxed" style="display:none;">
+              <path d="M80 148 Q62 204 68 258 L88 262 Q88 212 96 170 Z" fill="url(#jacketMain)" />
+              <ellipse cx="78" cy="264" rx="8.5" ry="9.5" fill="#C6916A" />
+              <path d="M200 148 Q218 204 212 258 L192 262 Q192 212 184 170 Z" fill="url(#jacketMain)" />
+              <ellipse cx="202" cy="264" rx="8.5" ry="9.5" fill="#C6916A" />
+            </g>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Scene 03 Dialogue Overlay -->
+      <div id="beach-dialogue-wrap" class="pointer-events-none absolute inset-x-0 bottom-4 sm:bottom-8 px-4 flex flex-col items-center z-30">
+        <div id="beach-dialogue-card" class="dialogue-card rounded-2xl px-5 py-4 sm:px-7 sm:py-5 max-w-md w-full text-center opacity-0 translate-y-4 transition-all duration-700 pointer-events-auto">
+          <p id="dialogue-line-1" class="font-serif-ed text-2xl sm:text-3xl text-[#234969] font-medium leading-snug"></p>
+          <p id="dialogue-line-2" class="font-sans-ui text-sm sm:text-base text-[#594438]/90 mt-1.5 opacity-0 transition-opacity duration-700"></p>
+          <div id="dialogue-cta-wrap" class="mt-4 opacity-0 transition-opacity duration-700">
+            <button
+              id="open-gift-from-beach-btn"
+              type="button"
+              class="inline-flex items-center gap-2.5 px-6 py-2.5 rounded-full font-meta text-xs uppercase tracking-[0.2em] font-semibold text-[#FBF7EE] bg-gradient-to-r from-[#315F83] to-[#234969] hover:from-[#B87966] hover:to-[#594438] shadow-lg shadow-[#234969]/25 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+            >
+              <span>Tap to open the gift</span>
+              <svg class="w-4 h-4 text-[#D7B77D]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 12 20 22 4 22 4 12"></polyline>
+                <rect x="2" y="7" width="20" height="5"></rect>
+                <line x1="12" y1="22" x2="12" y2="7"></line>
+                <path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"></path>
+                <path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scene 08 Final Twilight Content Overlay (hidden during Scene 03) -->
+      <div id="final-overlay" class="hidden absolute inset-0 z-30 flex flex-col items-center justify-between px-6 py-16 sm:py-20 text-center">
+        <div class="max-w-xl mx-auto mt-2 sm:mt-4">
+          <p id="fin-1" class="final-line font-serif-ed italic text-2xl sm:text-4xl text-[#F6F0E5] drop-shadow-md leading-snug">
+            “Well, that’s everything I wanted to give you today.”
+          </p>
+          <p id="fin-2" class="final-line font-sans-ui text-sm sm:text-base text-[#F6F0E5]/88 mt-4 leading-relaxed drop-shadow max-w-md mx-auto">
+            “I may not always be the best at expressing things, but I hope this little world tells you how much I appreciate having you around.”
+          </p>
+        </div>
+
+        <!-- Bottom twilight signature card -->
+        <div id="fin-3" class="final-line w-full max-w-md rounded-3xl px-6 py-6 sm:px-8 sm:py-7 backdrop-blur-md bg-[#1F3A52]/55 border border-[#D7B77D]/35 shadow-2xl">
+          <div class="w-12 h-[1px] bg-gradient-to-r from-transparent via-[#D7B77D] to-transparent mx-auto mb-4"></div>
+          <h2 class="font-serif-ed text-3xl sm:text-[2.45rem] font-semibold tracking-[0.04em] text-[#F6F0E5] leading-tight">
+            Happy Birthday, Sara.
+          </h2>
+          <p class="font-meta text-[11px] uppercase tracking-[0.26em] text-[#D7B77D] mt-2">
+            23 December 2026
+          </p>
+
+          <div class="mt-5 pt-4 border-t border-[#F6F0E5]/15">
+            <span class="font-meta text-[9.5px] uppercase tracking-[0.24em] text-[#F6F0E5]/65 block">With Appreciation,</span>
+            <span class="font-serif-ed text-xl tracking-[0.06em] text-[#F6F0E5] uppercase mt-1 block">Affan Setiawan Thaib</span>
+            <p class="font-script-note text-xl text-[#D7B77D] mt-2">
+              “See? Not every promise is just a wacana.”
+            </p>
+          </div>
+
+          <!-- Two graceful ending actions -->
+          <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button
+              id="btn-revisit-gifts"
+              type="button"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-full font-meta text-[11px] uppercase tracking-[0.18em] font-semibold text-[#234969] bg-[#F6F0E5] hover:bg-[#D7B77D] hover:text-[#231B17] transition-all shadow-md focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+            >
+              Revisit Gifts
+            </button>
+            <button
+              id="btn-replay-all"
+              type="button"
+              class="w-full sm:w-auto px-5 py-2.5 rounded-full font-meta text-[11px] uppercase tracking-[0.18em] font-medium text-[#F6F0E5] border border-[#F6F0E5]/40 hover:bg-[#F6F0E5]/15 transition-all focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+            >
+              Replay Experience
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtle tap hint button when Affan is waiting in Scene 03 -->
+      <div id="scene-beach-skip-wrap" class="absolute top-16 left-1/2 -translate-x-1/2 z-20 pointer-events-none transition-opacity duration-700">
+        <span class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#234969]/75 px-3 py-1 rounded-full bg-[#F6F0E5]/45 backdrop-blur-sm">
+          Golden Hour · Late Afternoon
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       SCENE 04 — THE GIFT REVEAL
+  ====================================================================== -->
+  <section id="scene-gifts" class="scene scene-scroll" aria-label="Scene 4: The Gift Reveal">
+    <div class="min-h-full w-full flex flex-col items-center justify-center px-4 py-20 sm:px-8 sm:py-20">
+
+      <!-- Heading -->
+      <div class="text-center max-w-lg mx-auto mb-6 sm:mb-8">
+        <span id="gift-eyebrow" class="font-meta text-[11px] uppercase tracking-[0.26em] text-[#B87966] font-semibold">
+          A Keepsake Box
+        </span>
+        <h2 id="gift-heading" class="font-serif-ed text-3xl sm:text-5xl font-semibold text-[#234969] mt-2 leading-tight">
+          Tap the gift to unwrap it.
+        </h2>
+        <p id="gift-subtext" class="font-sans-ui text-sm sm:text-base text-[#594438]/75 mt-2">
+          Three little things chosen thoughtfully for your birthday.
+        </p>
+      </div>
+
+      <!-- HERO INTERACTIVE 3D GIFT BOX (Hidden smoothly once opened) -->
+      <div id="hero-gift-container" class="hero-gift-stage my-4" role="button" tabindex="0" aria-label="Tap to unwrap the birthday gift box">
+        <div id="gift-assembly" class="gift-assembly">
+          <div class="gift-light-bloom"></div>
+
+          <svg class="w-full h-full overflow-visible drop-shadow-2xl" viewBox="0 0 280 250" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="boxPaperFront" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FBF7EE" />
+                <stop offset="100%" stop-color="#E9DBC2" />
+              </linearGradient>
+              <linearGradient id="boxPaperSide" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#E4D2B7" />
+                <stop offset="100%" stop-color="#CEB795" />
+              </linearGradient>
+              <linearGradient id="boxLidTop" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFFDF8" />
+                <stop offset="100%" stop-color="#EDE0C9" />
+              </linearGradient>
+              <linearGradient id="ribbonRose" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#E7B3B1" />
+                <stop offset="50%" stop-color="#DDA5A3" />
+                <stop offset="100%" stop-color="#C08481" />
+              </linearGradient>
+              <linearGradient id="ribbonGold" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#EFE0B7" />
+                <stop offset="50%" stop-color="#D7B77D" />
+                <stop offset="100%" stop-color="#AC884E" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft ground drop shadow -->
+            <ellipse cx="140" cy="222" rx="108" ry="20" fill="#594438" opacity="0.18" />
+
+            <!-- BOX BASE (Isometric 3D cube) -->
+            <g id="gift-box-base">
+              <!-- Front-Left Face -->
+              <polygon points="50,126 140,164 140,224 50,186" fill="url(#boxPaperFront)" stroke="#D7C3A3" stroke-width="1" />
+              <!-- Front-Right Face -->
+              <polygon points="140,164 230,126 230,186 140,224" fill="url(#boxPaperSide)" stroke="#C8B18E" stroke-width="1" />
+              <!-- Soft interior dark glow depth visible when lid opens -->
+              <polygon points="54,126 140,92 226,126 140,160" fill="#634B3D" />
+              <polygon points="62,126 140,98 218,126 140,154" fill="#F2D79B" opacity="0.65" />
+
+              <!-- Vertical Ribbon on Left Face -->
+              <polygon points="86,141 104,149 104,209 86,201" fill="url(#ribbonRose)" />
+              <polygon points="93,144 97,146 97,206 93,204" fill="url(#ribbonGold)" />
+
+              <!-- Vertical Ribbon on Right Face -->
+              <polygon points="176,149 194,141 194,201 176,209" fill="url(#ribbonRose)" opacity="0.9" />
+              <polygon points="183,146 187,144 187,204 183,206" fill="url(#ribbonGold)" />
+            </g>
+
+            <!-- LID GROUP (lifts smoothly on unwrap) -->
+            <g class="gift-lid-group">
+              <!-- Lid Front-Left Rim -->
+              <polygon points="44,106 140,148 140,168 44,126" fill="#F6F0E5" stroke="#D7C3A3" stroke-width="1" />
+              <!-- Lid Front-Right Rim -->
+              <polygon points="140,148 236,106 236,126 140,168" fill="#DECCB0" stroke="#C8B18E" stroke-width="1" />
+              <!-- Lid Top Surface -->
+              <polygon points="44,106 140,66 236,106 140,148" fill="url(#boxLidTop)" stroke="#E3D3BA" stroke-width="1" />
+
+              <!-- Cross Ribbons across Lid -->
+              <polygon points="83,89 101,82 197,123 179,131" fill="url(#ribbonRose)" />
+              <polygon points="82,122 102,131 198,89 178,81" fill="url(#ribbonRose)" />
+              <!-- Lid side ribbon tabs -->
+              <polygon points="82,122 102,131 102,151 82,142" fill="url(#ribbonRose)" />
+              <polygon points="178,131 198,122 198,142 178,151" fill="url(#ribbonRose)" opacity="0.9" />
+              <!-- Gold piping accent on ribbons -->
+              <polygon points="90,86 94,84 190,126 186,128" fill="url(#ribbonGold)" />
+              <polygon points="90,126 94,128 190,86 186,84" fill="url(#ribbonGold)" />
+            </g>
+
+            <!-- SCULPTED BOW KNOT (loosens & lifts first) -->
+            <g class="gift-ribbon-bow">
+              <!-- Back loops -->
+              <path d="M140 100 C114 58, 76 74, 108 102 Z" fill="#C98A87" stroke="#A86B69" stroke-width="0.8" />
+              <path d="M140 100 C166 58, 204 74, 172 102 Z" fill="#C98A87" stroke="#A86B69" stroke-width="0.8" />
+              <!-- Front plush loops -->
+              <path d="M140 99 C112 72, 82 96, 128 104 Z" fill="url(#ribbonRose)" />
+              <path d="M140 99 C168 72, 198 96, 152 104 Z" fill="url(#ribbonRose)" />
+              <!-- Flowing ribbon tails -->
+              <path d="M134 102 Q118 118 100 132 L108 136 Q124 122 138 105 Z" fill="#D49694" />
+              <path d="M146 102 Q162 118 180 132 L172 136 Q156 122 142 105 Z" fill="#D49694" />
+              <!-- Gold center knot -->
+              <ellipse cx="140" cy="100" rx="10" ry="8" fill="url(#ribbonGold)" stroke="#A78349" stroke-width="0.8" />
+            </g>
+          </svg>
+        </div>
+
+        <p class="mt-4 text-center font-meta text-[11px] uppercase tracking-[0.22em] text-[#315F83] animate-pulse">
+          Tap box to unwrap
+        </p>
+      </div>
+
+      <!-- THREE REVEALED KEEPSAKE OBJECTS -->
+      <div id="keepsakes-grid" class="hidden w-full max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7 mt-2">
+
+        <!-- 01. PLUSH BUNNY -->
+        <button
+          id="card-bunny"
+          type="button"
+          class="keepsake-card keepsake-item-enter rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        >
+          <span class="keepsake-status absolute top-4 right-4 w-7 h-7 rounded-full border border-[#594438]/20 bg-[#F6F0E5] flex items-center justify-center text-[#B87966] transition-all">
+            <span class="status-dot w-1.5 h-1.5 rounded-full bg-[#D7B77D]"></span>
+            <svg class="status-check hidden w-4 h-4 text-[#FBF7EE]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+
+          <div class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center float-slow">
+            <!-- Cream Plush Bunny SVG -->
+            <svg class="w-full h-full drop-shadow-md" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <defs>
+                <radialGradient id="bunnyFur" cx="42%" cy="34%" r="65%">
+                  <stop offset="0%" stop-color="#FFFDF8" />
+                  <stop offset="68%" stop-color="#F2E7D4" />
+                  <stop offset="100%" stop-color="#DCCAB0" />
+                </radialGradient>
+                <linearGradient id="innerEarPink" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#ECC2BF" />
+                  <stop offset="100%" stop-color="#DDA5A3" />
+                </linearGradient>
+              </defs>
+              <!-- Ground shadow -->
+              <ellipse cx="100" cy="180" rx="50" ry="10" fill="#594438" opacity="0.14" />
+              <!-- Left Ear -->
+              <g transform="rotate(-12 72 68)">
+                <ellipse cx="72" cy="54" rx="18" ry="42" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+                <ellipse cx="72" cy="58" rx="9" ry="28" fill="url(#innerEarPink)" opacity="0.78" />
+              </g>
+              <!-- Right Ear (soft cute tilt) -->
+              <g transform="rotate(16 128 68)">
+                <ellipse cx="128" cy="54" rx="18" ry="42" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+                <ellipse cx="128" cy="58" rx="9" ry="28" fill="url(#innerEarPink)" opacity="0.78" />
+              </g>
+              <!-- Soft round body -->
+              <ellipse cx="100" cy="144" rx="44" ry="38" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="100" cy="148" rx="25" ry="23" fill="#FFFDF8" opacity="0.7" />
+              <!-- Cute cream paws -->
+              <ellipse cx="72" cy="172" rx="15" ry="11" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="128" cy="172" rx="15" ry="11" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <!-- Tiny plush ribbon bowtie -->
+              <path d="M100 123 C88 114, 82 126, 96 128 Z" fill="#DDA5A3" />
+              <path d="M100 123 C112 114, 118 126, 104 128 Z" fill="#DDA5A3" />
+              <circle cx="100" cy="124" r="3.5" fill="#D7B77D" />
+              <!-- Head -->
+              <ellipse cx="100" cy="96" rx="44" ry="37" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <!-- Blush cheeks -->
+              <ellipse cx="76" cy="103" rx="8" ry="5" fill="#DDA5A3" opacity="0.45" />
+              <ellipse cx="124" cy="103" rx="8" ry="5" fill="#DDA5A3" opacity="0.45" />
+              <!-- Button eyes -->
+              <circle cx="84" cy="94" r="4.8" fill="#46352C" />
+              <circle cx="85.8" cy="92.2" r="1.6" fill="#FFFDF8" />
+              <circle cx="116" cy="94" r="4.8" fill="#46352C" />
+              <circle cx="117.8" cy="92.2" r="1.6" fill="#FFFDF8" />
+              <!-- Stitched nose & smile -->
+              <path d="M96 101 Q100 98 104 101 Q100 106 96 101 Z" fill="#C98A87" />
+              <path d="M100 104 Q94 111 89 107 M100 104 Q106 111 111 107" stroke="#6E5445" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <!-- Plush paws holding heart button -->
+              <ellipse cx="73" cy="136" rx="12" ry="9" transform="rotate(-18 73 136)" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="127" cy="136" rx="12" ry="9" transform="rotate(18 127 136)" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+            </svg>
+          </div>
+
+          <span class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#B87966] mt-3">01 · Keepsake</span>
+          <h3 class="font-serif-ed text-2xl sm:text-[1.75rem] font-semibold text-[#234969] mt-1">A Little Bunny</h3>
+          <p class="font-sans-ui text-xs text-[#594438]/70 mt-1.5">A soft note about memories since SMP</p>
+        </button>
+
+        <!-- 02. HANDWRITTEN LETTER -->
+        <button
+          id="card-letter"
+          type="button"
+          class="keepsake-card keepsake-item-enter rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        >
+          <span class="keepsake-status absolute top-4 right-4 w-7 h-7 rounded-full border border-[#594438]/20 bg-[#F6F0E5] flex items-center justify-center text-[#B87966] transition-all">
+            <span class="status-dot w-1.5 h-1.5 rounded-full bg-[#D7B77D]"></span>
+            <svg class="status-check hidden w-4 h-4 text-[#FBF7EE]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+          </span>
+
+          <div class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center float-slow-2">
+            <!-- Folded Ivory Letter Envelope SVG with wax seal -->
+            <svg class="w-full h-full drop-shadow-md" viewBox="0 0 200 180" fill="none" aria-hidden="true">
+              <!-- Ground shadow -->
+              <ellipse cx="100" cy="154" rx="68" ry="12" fill="#594438" opacity="0.14" />
+              <g transform="rotate(-4 100 94)">
+                <!-- Envelope back -->
+                <rect x="24" y="48" width="152" height="98" rx="8" fill="#EFE4CE" stroke="#D5C1A3" stroke-width="1.2" />
+                <!-- Twine ribbon -->
+                <path d="M24 94 L176 94" stroke="#C5A879" stroke-width="1.5" stroke-dasharray="3 2" opacity="0.6" />
+                <!-- Dried sprig tucked in -->
+                <path d="M126 116 C142 82, 148 54, 152 34" stroke="#6E8275" stroke-width="1.6" stroke-linecap="round" />
+                <ellipse cx="143" cy="68" rx="7" ry="3.5" transform="rotate(-35 143 68)" fill="#89A091" opacity="0.8" />
+                <ellipse cx="151" cy="52" rx="6" ry="3" transform="rotate(30 151 52)" fill="#89A091" opacity="0.8" />
+                <!-- Bottom triangle fold -->
+                <path d="M24 146 L100 88 L176 146 Z" fill="#F8F1E3" stroke="#DAC7AB" stroke-width="1" />
+                <!-- Top flap fold -->
+                <path d="M24 50 L100 106 L176 50 Z" fill="#FCF8F0" stroke="#DAC7AB" stroke-width="1.2" />
+                <!-- Terracotta/Gold Wax Seal -->
+                <circle cx="100" cy="102" r="18" fill="#B87966" stroke="#9A5E4D" stroke-width="1" />
+                <circle cx="100" cy="102" r="13.5" fill="none" stroke="#E4C1A0" stroke-width="0.9" opacity="0.8" />
+                <text x="100" y="108" text-anchor="middle" fill="#FBF7EE" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="18" font-weight="600">S</text>
+              </g>
+            </svg>
+          </div>
+
+          <span class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#B87966] mt-3">02 · Letter</span>
+          <h3 class="font-serif-ed text-2xl sm:text-[1.75rem] font-semibold text-[#234969] mt-1">A Letter for You</h3>
+          <p class="font-sans-ui text-xs text-[#594438]/70 mt-1.5">Unfold a sincere birthday message</p>
+        </button>
+
+        <!-- 03. J.CO-INSPIRED DONUT BOX -->
+        <button
+          id="card-donuts"
+          type="button"
+          class="keepsake-card keepsake-item-enter rounded-3xl p-6 sm:p-7 flex flex-col items-center text-center focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        >
+          <span class="keepsake-status absolute top-4 right-4 px-2.5 h-7 rounded-full border border-[#594438]/20 bg-[#F6F0E5] flex items-center justify-center text-[#B87966] font-meta text-[10px] font-semibold transition-all">
+            <span id="card-donut-badge-text">0/12</span>
+          </span>
+
+          <div class="w-40 h-40 sm:w-44 sm:h-44 flex items-center justify-center float-slow-3">
+            <!-- J.CO-style Pastry Box Preview SVG -->
+            <svg class="w-full h-full drop-shadow-md" viewBox="0 0 220 185" fill="none" aria-hidden="true">
+              <ellipse cx="110" cy="158" rx="82" ry="14" fill="#594438" opacity="0.18" />
+              <!-- Lower Box Body -->
+              <polygon points="22,94 110,126 110,156 22,124" fill="#4B392F" />
+              <polygon points="110,126 198,94 198,124 110,156" fill="#372922" />
+              <!-- Gold foil stripe -->
+              <polygon points="22,110 110,142 110,146 22,114" fill="#D7B77D" />
+              <polygon points="110,142 198,110 198,114 110,146" fill="#B59153" />
+              <!-- Box Top Lid -->
+              <polygon points="22,94 110,60 198,94 110,126" fill="#FBF7EE" stroke="#D7C3A3" stroke-width="1.2" />
+              <!-- Translucent Display Window showing cute mini donuts -->
+              <polygon points="50,94 110,70 170,94 110,116" fill="#3D2C23" opacity="0.9" />
+              <!-- Mini preview donuts inside window -->
+              <circle cx="88" cy="95" r="10" fill="#D99B58" />
+              <circle cx="88" cy="95" r="3.2" fill="#3D2C23" />
+              <circle cx="110" cy="86" r="10" fill="#DDA5A3" />
+              <circle cx="110" cy="86" r="3.2" fill="#3D2C23" />
+              <circle cx="132" cy="95" r="10" fill="#89A889" />
+              <circle cx="132" cy="95" r="3.2" fill="#3D2C23" />
+              <circle cx="110" cy="103" r="10" fill="#466F8E" />
+              <circle cx="110" cy="103" r="3.2" fill="#3D2C23" />
+              <!-- Window gloss reflection -->
+              <polygon points="56,94 92,79 108,79 68,99" fill="#FFFFFF" opacity="0.22" />
+              <!-- Signature terracotta/gold ribbon band -->
+              <polygon points="158,78 176,85 110,111 92,104" fill="#B87966" opacity="0.2" />
+              <circle cx="164" cy="94" r="6" fill="#D7B77D" />
+            </svg>
+          </div>
+
+          <span class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#B87966] mt-3">03 · Pastry Box</span>
+          <h3 class="font-serif-ed text-2xl sm:text-[1.75rem] font-semibold text-[#234969] mt-1">Twelve Little Wishes</h3>
+          <p class="font-sans-ui text-xs text-[#594438]/70 mt-1.5">Twelve donuts, twelve personal wishes</p>
+        </button>
+      </div>
+
+      <!-- Progress & Continue to Twilight Finale Button -->
+      <div id="gifts-footer-bar" class="hidden mt-10 flex flex-col items-center gap-4 text-center">
+        <p id="gifts-progress-text" class="font-meta text-[11px] uppercase tracking-[0.22em] text-[#594438]/75">
+          Explore all three keepsakes to unlock the twilight ending (0/3)
+        </p>
+
+        <button
+          id="btn-to-final-scene"
+          type="button"
+          class="px-7 py-3 rounded-full font-meta text-xs uppercase tracking-[0.22em] font-semibold text-[#FBF7EE] bg-gradient-to-r from-[#315F83] to-[#234969] hover:from-[#B87966] hover:to-[#594438] shadow-xl shadow-[#234969]/25 transition-all active:scale-95 focus:outline-none focus:ring-2 focus:ring-[#D7B77D] disabled:opacity-45 disabled:cursor-not-allowed"
+          disabled
+        >
+          Continue to the twilight beach →
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL 01 — THE BUNNY (SCRAPBOOK STORY)
+  ====================================================================== -->
+  <div id="modal-bunny" class="story-modal" role="dialog" aria-modal="true" aria-labelledby="bunny-modal-title">
+    <div class="story-modal-panel max-w-4xl bg-[#FBF7EE] rounded-[28px] shadow-2xl border border-[#D7B77D]/45 relative p-5 sm:p-8 lg:p-10">
+      <!-- Washi tapes -->
+      <div class="washi-tape -top-3 left-10 -rotate-3"></div>
+      <div class="washi-tape washi-gold -top-3 right-12 rotate-2"></div>
+
+      <!-- Close button -->
+      <button
+        type="button"
+        data-close-modal="modal-bunny"
+        class="sticky top-0 float-right ml-3 w-10 h-10 rounded-full bg-[#EFE5D3] hover:bg-[#D7B77D] text-[#594438] flex items-center justify-center transition-colors shadow-sm z-20 focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        aria-label="Close bunny story"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+        <!-- Left column: Enlarged Bunny Illustration & Timeline -->
+        <div class="lg:col-span-5 flex flex-col items-center text-center bg-gradient-to-b from-[#F5ECDC] to-[#EFE2CE] rounded-3xl p-6 border border-[#D9C3A5]/60 relative">
+          <div class="w-44 h-44 sm:w-52 sm:h-52 float-slow">
+            <svg class="w-full h-full drop-shadow-lg" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <ellipse cx="100" cy="180" rx="52" ry="11" fill="#594438" opacity="0.16" />
+              <g transform="rotate(-12 72 68)">
+                <ellipse cx="72" cy="54" rx="18" ry="42" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+                <ellipse cx="72" cy="58" rx="9" ry="28" fill="url(#innerEarPink)" opacity="0.78" />
+              </g>
+              <g transform="rotate(16 128 68)">
+                <ellipse cx="128" cy="54" rx="18" ry="42" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+                <ellipse cx="128" cy="58" rx="9" ry="28" fill="url(#innerEarPink)" opacity="0.78" />
+              </g>
+              <ellipse cx="100" cy="144" rx="44" ry="38" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="100" cy="148" rx="25" ry="23" fill="#FFFDF8" opacity="0.7" />
+              <ellipse cx="72" cy="172" rx="15" ry="11" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="128" cy="172" rx="15" ry="11" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <path d="M100 123 C88 114, 82 126, 96 128 Z" fill="#DDA5A3" />
+              <path d="M100 123 C112 114, 118 126, 104 128 Z" fill="#DDA5A3" />
+              <circle cx="100" cy="124" r="3.5" fill="#D7B77D" />
+              <ellipse cx="100" cy="96" rx="44" ry="37" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="76" cy="103" rx="8" ry="5" fill="#DDA5A3" opacity="0.45" />
+              <ellipse cx="124" cy="103" rx="8" ry="5" fill="#DDA5A3" opacity="0.45" />
+              <circle cx="84" cy="94" r="4.8" fill="#46352C" />
+              <circle cx="85.8" cy="92.2" r="1.6" fill="#FFFDF8" />
+              <circle cx="116" cy="94" r="4.8" fill="#46352C" />
+              <circle cx="117.8" cy="92.2" r="1.6" fill="#FFFDF8" />
+              <path d="M96 101 Q100 98 104 101 Q100 106 96 101 Z" fill="#C98A87" />
+              <path d="M100 104 Q94 111 89 107 M100 104 Q106 111 111 107" stroke="#6E5445" stroke-width="1.8" stroke-linecap="round" fill="none" />
+              <ellipse cx="73" cy="136" rx="12" ry="9" transform="rotate(-18 73 136)" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+              <ellipse cx="127" cy="136" rx="12" ry="9" transform="rotate(18 127 136)" fill="url(#bunnyFur)" stroke="#D4C0A4" stroke-width="1.2" />
+            </svg>
+          </div>
+
+          <span class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#B87966] mt-2">Chapter 01 · Memory Journal</span>
+          <h3 id="bunny-modal-title" class="font-serif-ed text-3xl font-semibold text-[#234969] mt-1">A Little Bunny</h3>
+
+          <!-- Scrapbook mini memory pills -->
+          <div class="flex flex-wrap justify-center gap-1.5 mt-4">
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#594438] border border-[#D9C3A5]">Anti-Bullying Workshop</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#594438] border border-[#D9C3A5]">Naik Bentor</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#594438] border border-[#D9C3A5]">Tana Teman</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#315F83] border border-[#B8D1DE]">Ketua OSIS</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#315F83] border border-[#B8D1DE]">FA Lahilote</span>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-meta bg-[#FBF7EE] text-[#B87966] border border-[#DDA5A3]">GenRe Gorontalo</span>
+          </div>
+        </div>
+
+        <!-- Right column: Exact Indonesian message framed like a personal scrapbook -->
+        <div class="lg:col-span-7 allow-select space-y-4 text-[#594438] leading-relaxed text-[14.5px] sm:text-[15.5px]">
+          <p class="font-serif-ed text-2xl sm:text-[1.6rem] text-[#234969] font-medium leading-snug">
+            “Terima kasih sudah hadir dan menjadi salah satu orang baik yang aku temui sejak SMP.”
+          </p>
+
+          <p>
+            Kalau dipikir-pikir, ternyata lumayan banyak cerita yang sudah kita lewati. Mulai dari pertama kali ketemu di <span class="font-medium text-[#234969]">workshop anti-bullying</span>, naik bentor bareng, sampai sering ketemu di <span class="font-medium text-[#234969]">Tana Teman</span>.
+          </p>
+
+          <p>
+            Aku selalu ingat kalau kamu itu orangnya ramah dan gampang bikin suasana jadi nyaman.
+          </p>
+
+          <!-- Highlighted scrapbook quote block -->
+          <div class="bg-[#F5ECDC]/80 border-l-2 border-[#D7B77D] rounded-r-2xl px-4 py-3.5 text-[#594438]">
+            Dulu kita sama-sama menjadi ketua OSIS. Kamu memimpin <strong>SMP Negeri 6</strong>, sementara aku di <strong>SMP Negeri 1</strong>. Ada banyak hal tentang organisasi yang aku pelajari dari kamu. Terima kasih karena sudah banyak berbagi pengalaman dan mengajarkan hal-hal baru.
+          </div>
+
+          <p>
+            Lucunya, perjalanan kita ternyata nggak berhenti di situ. Kita dipertemukan lagi lewat <span class="font-medium text-[#315F83]">Forum Anak Lahilote</span> dan <span class="font-medium text-[#315F83]">Forum GenRe Kota Gorontalo</span>. Dari satu lingkungan ke lingkungan lainnya, ternyata masih ada kesempatan untuk saling mengenal dan bertumbuh.
+          </p>
+
+          <p class="italic text-[#315F83]">
+            I’m genuinely grateful for all those little moments.
+          </p>
+
+          <p>
+            Semoga kita tetap bisa saling mendukung, bertukar cerita, dan bertumbuh menjadi pribadi yang lebih baik.
+          </p>
+
+          <p class="font-medium text-[#B87966]">
+            And please, never lose that kindness of yours.
+          </p>
+
+          <div class="pt-4 mt-4 border-t border-[#594438]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <p class="font-script-note text-2xl sm:text-[1.75rem] text-[#594438]">
+              “Some people make ordinary memories feel special.”
+            </p>
+            <button
+              type="button"
+              data-close-modal="modal-bunny"
+              class="shrink-0 px-5 py-2.5 rounded-full font-meta text-[11px] uppercase tracking-[0.2em] font-semibold bg-[#234969] text-[#FBF7EE] hover:bg-[#B87966] transition-colors"
+            >
+              Back to Gifts
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 02 — THE HANDWRITTEN LETTER
+  ====================================================================== -->
+  <div id="modal-letter" class="story-modal" role="dialog" aria-modal="true" aria-labelledby="letter-modal-title">
+    <div class="story-modal-panel max-w-2xl rounded-2xl relative overflow-hidden letter-paper px-6 py-8 sm:px-12 sm:py-12">
+      <!-- Subtle folded horizontal crease -->
+      <div class="letter-crease" aria-hidden="true"></div>
+
+      <!-- Close button -->
+      <button
+        type="button"
+        data-close-modal="modal-letter"
+        class="sticky top-0 float-right ml-2 w-9 h-9 rounded-full bg-[#EFE5D3] hover:bg-[#DDA5A3]/50 text-[#594438] flex items-center justify-center transition-colors shadow-sm z-20 focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        aria-label="Close letter"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <!-- Header Stamp -->
+      <div class="flex flex-wrap items-baseline justify-between gap-2 pb-5 border-b border-[#594438]/15 mb-6">
+        <span class="font-meta text-[10px] uppercase tracking-[0.28em] text-[#B87966] font-semibold">
+          23 December 2026
+        </span>
+        <span class="font-script-note text-lg text-[#315F83]/80">For Sara Anjeli P. Firmansyah</span>
+      </div>
+
+      <!-- Letter Body (Exact text preserved) -->
+      <article class="allow-select font-sans-ui text-[15px] sm:text-[16px] leading-[1.95] text-[#4C392F] space-y-4 sm:pl-6">
+        <h3 id="letter-modal-title" class="font-script-note text-4xl text-[#234969] font-semibold mb-2">
+          Dear Sara,
+        </h3>
+
+        <p class="font-serif-ed text-2xl italic text-[#B87966]">Happy birthday!</p>
+
+        <p>23 December is a special day, and I hope this little surprise makes yours a little more memorable.</p>
+
+        <p>Honestly, I don’t think a birthday message could ever capture every good thing I wish for you.</p>
+
+        <p>But I want you to know that I’m genuinely grateful to have crossed paths with someone like you.</p>
+
+        <p>Thank you for being a kind person, for all the conversations, the unexpected meetings, and the little memories that somehow became meaningful.</p>
+
+        <p>As you step into another year of your life, I hope you continue discovering beautiful things about yourself and the world around you.</p>
+
+        <p>I hope you find courage when things feel uncertain, peace when life gets overwhelming, and happiness in even the smallest moments.</p>
+
+        <p>May your efforts bring you closer to the dreams you’ve been working toward.</p>
+
+        <p class="bg-[#F5ECDC]/75 border-l-2 border-[#315F83] px-4 py-3 rounded-r-xl text-[#234969] font-medium">
+          I also hope you get the opportunity to become part of Duta SMA 2027 and Parlemen Remaja 2027.
+        </p>
+
+        <p>I know these are meaningful aspirations, and I genuinely hope the right opportunities, experiences, and people come your way.</p>
+
+        <p>Keep growing. Keep learning. Keep being the kind person that people remember.</p>
+
+        <p class="italic text-[#594438]">And one more thing:</p>
+
+        <p class="font-serif-ed text-xl sm:text-[1.4rem] text-[#234969] leading-snug">
+          Don’t let your kindness disappear just because the world sometimes gets complicated.
+        </p>
+
+        <p>You deserve good things, Sara.</p>
+
+        <p>Once again, happy birthday.</p>
+
+        <!-- Signature block -->
+        <div class="pt-7">
+          <p class="text-sm text-[#594438]/75">Warm wishes,</p>
+
+          <!-- Decorative SVG handwritten signature flourish -->
+          <svg class="w-44 h-12 text-[#234969] my-1" viewBox="0 0 220 60" fill="none" aria-hidden="true">
+            <path d="M12 42 C24 14, 34 10, 28 40 C26 48, 42 20, 50 32 C54 38, 66 22, 72 34 C82 32, 86 14, 90 42 C96 26, 114 34, 128 28 C142 22, 152 38, 178 24 C194 16, 206 20, 212 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72" />
+            <path d="M22 50 Q108 42 198 46" stroke="#D7B77D" stroke-width="1.4" stroke-linecap="round" />
+          </svg>
+
+          <p class="font-serif-ed text-2xl font-semibold text-[#594438]">Affan Setiawan Thaib</p>
+          <p class="font-script-note text-xl text-[#B87966] mt-1 leading-snug">
+            Your fellow fighter, occasional storyteller, and finally-not-just-a-tukang-PHP.
+          </p>
+        </div>
+      </article>
+
+      <div class="mt-8 pt-4 border-t border-[#594438]/12 flex justify-end">
+        <button
+          type="button"
+          data-close-modal="modal-letter"
+          class="px-5 py-2.5 rounded-full font-meta text-[11px] uppercase tracking-[0.2em] font-semibold bg-[#234969] text-[#FBF7EE] hover:bg-[#B87966] transition-colors"
+        >
+          Fold & Return
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 03 — J.CO-INSPIRED TWELVE LITTLE WISHES BOX
+  ====================================================================== -->
+  <div id="modal-donuts" class="story-modal" role="dialog" aria-modal="true" aria-labelledby="donuts-modal-title">
+    <div class="story-modal-panel max-w-4xl donut-box-shell rounded-[28px] p-4 sm:p-6 lg:p-8 relative">
+
+      <!-- Box Branded Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-1">
+        <div>
+          <span class="font-meta text-[10px] uppercase tracking-[0.28em] text-[#D7B77D] font-semibold block">
+            Sara’s Artisan Pastry Box · Est. 2026
+          </span>
+          <h3 id="donuts-modal-title" class="font-serif-ed text-2xl sm:text-3xl font-semibold text-[#F6F0E5] mt-0.5">
+            Twelve Little Wishes
+          </h3>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-full bg-[#2E211B] border border-[#D7B77D]/45 text-center">
+            <span id="wishes-progress-label" class="font-meta text-[11px] text-[#F6F0E5] tracking-[0.06em]">
+              Little wishes discovered: <strong class="text-[#D7B77D]">0/12</strong>
+            </span>
+          </div>
+          <button
+            type="button"
+            data-close-modal="modal-donuts"
+            class="w-10 h-10 rounded-full bg-[#5D473B] hover:bg-[#D7B77D] hover:text-[#2E211B] text-[#F6F0E5] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+            aria-label="Close donut box"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Thin gold progress line -->
+      <div class="w-full h-1.5 rounded-full bg-[#2E211B] overflow-hidden mb-4">
+        <div id="wishes-progress-bar" class="h-full w-0 bg-gradient-to-r from-[#D7B77D] via-[#DDA5A3] to-[#B87966] transition-all duration-500"></div>
+      </div>
+
+      <!-- Inner Ivory Box Tray holding 12 distinct donuts (3x4 mobile, 4x3 desktop) -->
+      <div class="donut-box-tray rounded-2xl p-3.5 sm:p-6">
+        <p class="text-center font-sans-ui text-xs sm:text-sm text-[#594438]/75 mb-4">
+          Tap each donut to lift it and reveal a personal wish.
+        </p>
+
+        <div id="donut-grid" class="grid grid-cols-3 md:grid-cols-4 gap-3 sm:gap-5">
+          <!-- Dynamically generated 12 individually designed SVG donuts -->
+        </div>
+      </div>
+
+      <!-- Subtle bottom bar -->
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[#F6F0E5]/70 text-xs">
+        <span class="font-script-note text-lg text-[#D7B77D]">“Hand-picked for Sara — zero calories, full of hope.”</span>
+        <button
+          type="button"
+          data-close-modal="modal-donuts"
+          class="font-meta text-[10px] uppercase tracking-[0.2em] text-[#F6F0E5] hover:text-[#D7B77D] transition-colors py-1"
+        >
+          Keep box open & return
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Individual Donut Wish Reveal Card -->
+  <div id="wish-popup" role="dialog" aria-modal="true" aria-labelledby="wish-popup-title">
+    <div id="wish-card-inner" class="bg-[#FBF7EE] rounded-[28px] max-w-md w-full p-6 sm:p-8 text-center shadow-2xl border border-[#D7B77D]/60 relative">
+      <button
+        id="wish-popup-close"
+        type="button"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#EFE5D3] hover:bg-[#D7B77D] text-[#594438] flex items-center justify-center transition-colors focus:outline-none focus:ring-2 focus:ring-[#D7B77D]"
+        aria-label="Close wish card"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+
+      <div id="wish-popup-donut-preview" class="w-24 h-24 mx-auto mb-3 drop-shadow-md"></div>
+
+      <span id="wish-popup-num" class="font-meta text-[10px] uppercase tracking-[0.26em] text-[#B87966] font-semibold block"></span>
+      <h4 id="wish-popup-title" class="font-serif-ed text-3xl font-semibold text-[#234969] mt-1"></h4>
+
+      <div class="w-12 h-[1px] bg-[#D7B77D] mx-auto my-4"></div>
+
+      <p id="wish-popup-text" class="allow-select font-sans-ui text-[15px] sm:text-base text-[#594438] leading-relaxed"></p>
+
+      <div class="mt-6 flex items-center justify-between gap-3">
+        <button
+          id="wish-prev-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-full font-meta text-[10px] uppercase tracking-[0.16em] text-[#594438] bg-[#EFE5D3] hover:bg-[#D9C3A5] transition-colors"
+        >
+          ← Prev
+        </button>
+        <button
+          id="wish-ok-btn"
+          type="button"
+          class="px-5 py-2 rounded-full font-meta text-[10px] uppercase tracking-[0.2em] font-semibold text-[#FBF7EE] bg-[#234969] hover:bg-[#B87966] transition-colors"
+        >
+          Got it
+        </button>
+        <button
+          id="wish-next-btn"
+          type="button"
+          class="px-3.5 py-2 rounded-full font-meta text-[10px] uppercase tracking-[0.16em] text-[#594438] bg-[#EFE5D3] hover:bg-[#D9C3A5] transition-colors"
+        >
+          Next →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 12/12 Wishes Completion Celebration Overlay -->
+  <div id="wishes-complete-overlay" role="dialog" aria-modal="true" aria-labelledby="wishes-complete-title">
+    <div class="bg-[#FBF7EE] rounded-[30px] max-w-md w-full p-7 sm:p-9 text-center shadow-2xl border-2 border-[#D7B77D]">
+      <div class="w-16 h-16 rounded-full mx-auto mb-4 bg-gradient-to-br from-[#D7B77D] to-[#B87966] flex items-center justify-center text-[#FBF7EE] shadow-lg">
+        <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l2.9 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14 2 9.27l7.1-1.01L12 2z"></path>
+        </svg>
+      </div>
+      <span class="font-meta text-[10px] uppercase tracking-[0.28em] text-[#B87966] font-semibold">12 / 12 Discovered</span>
+      <h4 id="wishes-complete-title" class="font-serif-ed text-3xl sm:text-4xl font-semibold text-[#234969] mt-2 leading-tight">
+        That’s twelve little wishes for you.
+      </h4>
+      <p class="font-sans-ui text-sm sm:text-base text-[#594438]/85 mt-3 leading-relaxed">
+        “May life be kinder, brighter, and more beautiful in the year ahead.”
+      </p>
+      <div class="mt-7 flex flex-col gap-2.5">
+        <button
+          id="btn-wishes-continue"
+          type="button"
+          class="w-full py-3 rounded-full font-meta text-xs uppercase tracking-[0.22em] font-semibold text-[#FBF7EE] bg-gradient-to-r from-[#315F83] to-[#234969] hover:from-[#B87966] hover:to-[#594438] shadow-lg transition-all"
+        >
+          Continue the journey
+        </button>
+        <button
+          id="btn-wishes-stay"
+          type="button"
+          class="w-full py-2 rounded-full font-meta text-[10px] uppercase tracking-[0.2em] text-[#594438]/75 hover:text-[#234969] transition-colors"
+        >
+          Admire the box a little longer
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT ENGINE
+       Clean, self-contained, GPU-friendly, zero console errors
+  ====================================================================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -------------------------------------------------------------------
+         0. DATA: THE TWELVE PERSONAL WISHES & DISTINCT DONUT DESIGNS
+      ------------------------------------------------------------------- */
+      const WISHES = [
+        {
+          id: 1,
+          title: 'Happiness',
+          flavor: 'Honey Glaze',
+          message: 'Semoga kamu selalu menemukan alasan untuk bahagia, bahkan dari hal-hal kecil yang sering terlewat.',
+          special: false
+        },
+        {
+          id: 2,
+          title: 'Health',
+          flavor: 'Matcha Bliss',
+          message: 'Semoga kamu selalu diberikan kesehatan, kekuatan, dan energi untuk menjalani setiap perjalananmu.',
+          special: false
+        },
+        {
+          id: 3,
+          title: 'Courage',
+          flavor: 'Berry Crunch',
+          message: 'Semoga kamu punya keberanian untuk mencoba hal-hal baru dan tidak takut mengambil kesempatan.',
+          special: false
+        },
+        {
+          id: 4,
+          title: 'Dreams',
+          flavor: 'Starlight Vanilla',
+          message: 'Semoga satu per satu impian yang sedang kamu perjuangkan menemukan jalannya untuk menjadi nyata.',
+          special: false
+        },
+        {
+          id: 5,
+          title: 'Duta SMA 2027',
+          flavor: 'Golden Crown',
+          message: 'Semoga kamu diberikan kesempatan dan kepercayaan untuk menjadi bagian dari Duta SMA 2027. Semoga semua persiapan, usaha, dan keberanianmu berbuah hasil terbaik.',
+          special: true
+        },
+        {
+          id: 6,
+          title: 'Parlemen Remaja 2027',
+          flavor: 'Coastal Blueberry',
+          message: 'Semoga langkahmu menuju Parlemen Remaja 2027 dimudahkan. Semoga kamu mendapat kesempatan untuk menyuarakan gagasan, membawa perspektif anak muda, dan memberikan kontribusi nyata.',
+          special: true
+        },
+        {
+          id: 7,
+          title: 'New Opportunities',
+          flavor: 'Cinnamon Sugar',
+          message: 'Semoga semakin banyak pintu kesempatan terbuka dan mempertemukanmu dengan pengalaman-pengalaman berharga.',
+          special: false
+        },
+        {
+          id: 8,
+          title: 'Good People',
+          flavor: 'Almond Tiramisu',
+          message: 'Semoga kamu selalu dikelilingi orang-orang tulus yang menghargai kehadiranmu dan mendukung pertumbuhanmu.',
+          special: false
+        },
+        {
+          id: 9,
+          title: 'Confidence',
+          flavor: 'Dark Cocoa',
+          message: 'Semoga kamu semakin percaya pada kemampuan diri sendiri dan tidak mengecilkan potensi yang kamu punya.',
+          special: false
+        },
+        {
+          id: 10,
+          title: 'Peace',
+          flavor: 'Cloud Earl Grey',
+          message: 'Semoga hatimu selalu menemukan ketenangan, bahkan ketika hari-hari tidak berjalan sesuai rencana.',
+          special: false
+        },
+        {
+          id: 11,
+          title: 'Achievement',
+          flavor: 'Salted Caramel',
+          message: 'Semoga setiap kerja kerasmu mendapatkan hasil yang sepadan dan setiap proses membawamu menjadi pribadi yang lebih hebat.',
+          special: false
+        },
+        {
+          id: 12,
+          title: 'Beautiful Memories',
+          flavor: 'Rosewater Velvet',
+          message: 'Semoga tahun ini menghadirkan banyak cerita indah yang suatu hari nanti akan kamu kenang dengan senyuman.',
+          special: false
+        }
+      ];
+
+      /* -------------------------------------------------------------------
+         1. SVG GENERATOR: 12 INDIVIDUALLY ART-DIRECTED DONUTS
+            Every single donut has a distinct glaze, drip shape, topping,
+            lighting sheen, and texture.
+      ------------------------------------------------------------------- */
+      function buildDonutSVG(id) {
+        const uid = `d${id}_${Math.floor(Math.random() * 10000)}`;
+        const doughBase = `
+          <defs>
+            <radialGradient id="dough_${uid}" cx="45%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#E7BA85"/>
+              <stop offset="72%" stop-color="#C89155"/>
+              <stop offset="100%" stop-color="#9A6634"/>
+            </radialGradient>
+            <radialGradient id="holeShadow_${uid}" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stop-color="#3E2A1E" stop-opacity="0.28"/>
+              <stop offset="65%" stop-color="#A67441" stop-opacity="0.5"/>
+              <stop offset="100%" stop-color="#C89155" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <!-- Soft donut outer ring shadow -->
+          <circle cx="50" cy="53" r="41" fill="#462F20" opacity="0.22"/>
+          <!-- Baked golden dough -->
+          <circle cx="50" cy="50" r="40" fill="url(#dough_${uid})"/>
+          <!-- Subtle fried ring edge highlight -->
+          <circle cx="50" cy="50" r="37.5" fill="none" stroke="#F6DEC0" stroke-width="1.2" opacity="0.45"/>
+        `;
+
+        const holeCutout = `
+          <circle cx="50" cy="50" r="13.5" fill="url(#holeShadow_${uid})"/>
+          <circle cx="50" cy="50" r="11.5" fill="#F2E7D3" stroke="#9F6B3A" stroke-width="1.2"/>
+        `;
+
+        const glazeSpec = `
+          <path d="M24 38 Q30 22 50 20" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" fill="none" opacity="0.45"/>
+          <circle cx="22" cy="46" r="2.2" fill="#FFFFFF" opacity="0.42"/>
+        `;
+
+        let toppingLayer = '';
+
+        switch (id) {
+          case 1: // Honey Glaze — glossy golden-amber translucent glaze
+            toppingLayer = `
+              <path d="M13 48 C13 24, 30 12, 50 12 C72 12, 87 26, 87 50 C87 72, 71 86, 48 86 C26 86, 13 70, 13 48 Z" fill="#E4A752" fill-opacity="0.72"/>
+              <path d="M17 47 C17 28, 32 16, 50 16 C69 16, 82 28, 82 48" stroke="#FFF2C8" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.48"/>
+              <path d="M30 74 Q50 85 70 72" stroke="#FFF5D4" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.35"/>
+            `;
+            break;
+
+          case 2: // Matcha Bliss — sage green glaze + white drizzle + pistachio bits
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#7D9A72"/>
+              <path d="M17 43 Q30 33 44 43 T72 41 T85 48" stroke="#F6F0E5" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.9"/>
+              <path d="M18 59 Q34 69 50 58 T81 61" stroke="#F6F0E5" stroke-width="2.4" stroke-linecap="round" fill="none" opacity="0.88"/>
+              <rect x="28" y="27" width="5" height="3.2" rx="1" transform="rotate(24 28 27)" fill="#4D6843"/>
+              <rect x="65" y="26" width="5" height="3" rx="1" transform="rotate(-18 65 26)" fill="#9FC08E"/>
+              <rect x="70" y="65" width="4.5" height="3" rx="1" transform="rotate(35 70 65)" fill="#4D6843"/>
+              <rect x="26" y="66" width="5" height="3" rx="1" transform="rotate(-30 26 66)" fill="#9FC08E"/>
+              <rect x="49" y="20" width="4" height="3" rx="1" transform="rotate(10 49 20)" fill="#4D6843"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 3: // Berry Crunch — strawberry rose glaze + bright pearls & berry crumbs
+            toppingLayer = `
+              <path d="M50 13 C74 13, 87 30, 86 52 C85 60, 77 65, 76 74 C72 80, 64 78, 59 84 C52 88, 43 81, 35 84 C27 83, 21 74, 17 65 C12 52, 12 31, 28 19 C35 15, 42 13, 50 13 Z" fill="#D99297"/>
+              <circle cx="32" cy="28" r="2.8" fill="#FFFDF8"/>
+              <circle cx="67" cy="29" r="2.8" fill="#FFFDF8"/>
+              <circle cx="75" cy="54" r="2.6" fill="#A94754"/>
+              <circle cx="24" cy="56" r="2.6" fill="#A94754"/>
+              <circle cx="48" cy="77" r="2.9" fill="#FFFDF8"/>
+              <circle cx="62" cy="72" r="2.3" fill="#B95462"/>
+              <circle cx="36" cy="70" r="2.4" fill="#B95462"/>
+              <circle cx="51" cy="22" r="2.4" fill="#A94754"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 4: // Starlight Vanilla — ivory cream + gold star sprinkles
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#FBF5E8"/>
+              <circle cx="50" cy="50" r="36.5" fill="none" stroke="#E5D4B8" stroke-width="1"/>
+              <path d="M31 24 l1.5 3.5 3.5.3-2.6 2.3.8 3.5-3.2-1.8-3.2 1.8.8-3.5-2.6-2.3 3.5-.3z" fill="#D7B77D"/>
+              <path d="M68 30 l1.3 3 3 .3-2.2 2 .7 3-2.8-1.5-2.8 1.5.7-3-2.2-2 3-.3z" fill="#D7B77D"/>
+              <path d="M72 62 l1.3 3 3 .3-2.2 2 .7 3-2.8-1.5-2.8 1.5.7-3-2.2-2 3-.3z" fill="#C49A55"/>
+              <path d="M30 68 l1.3 3 3 .3-2.2 2 .7 3-2.8-1.5-2.8 1.5.7-3-2.2-2 3-.3z" fill="#D7B77D"/>
+              <circle cx="50" cy="22" r="2" fill="#B87966"/>
+              <circle cx="24" cy="48" r="2" fill="#D7B77D"/>
+              <circle cx="77" cy="46" r="1.8" fill="#B87966"/>
+              <circle cx="50" cy="78" r="2.1" fill="#D7B77D"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 5: // Golden Crown (Duta SMA 2027) — Champagne gold caramel + gold flakes + tiny crown
+            toppingLayer = `
+              <path d="M50 13 C73 13, 88 29, 86 52 C84 73, 70 86, 48 86 C26 86, 13 71, 13 49 C13 28, 28 13, 50 13 Z" fill="#D4AF6C"/>
+              <circle cx="50" cy="50" r="32" fill="none" stroke="#FFF1CE" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.75"/>
+              <!-- Gold leaf flakes -->
+              <polygon points="27,31 33,27 36,34 29,36" fill="#FCEBB6"/>
+              <polygon points="66,28 73,32 69,39 63,34" fill="#FCEBB6"/>
+              <polygon points="68,66 74,64 72,72 64,70" fill="#FFF3CA"/>
+              <polygon points="26,64 34,62 31,70 25,68" fill="#FFF3CA"/>
+              <!-- Mini white crown motif at top -->
+              <path d="M41 25 L43 17 L48 22 L50 15 L52 22 L57 17 L59 25 Z" fill="#FFFDF8" stroke="#9B773E" stroke-width="0.7"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 6: // Coastal Blueberry (Parlemen Remaja 2027) — Ocean blue glaze + ivory swirls + silver/gold pearls
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#315F83"/>
+              <path d="M22 44 C26 24, 48 16, 66 23" stroke="#B8D1DE" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+              <path d="M77 56 C73 74, 52 83, 34 75" stroke="#B8D1DE" stroke-width="3" stroke-linecap="round" fill="none" opacity="0.8"/>
+              <circle cx="50" cy="21" r="2.6" fill="#D7B77D"/>
+              <circle cx="77" cy="40" r="2.4" fill="#FBF7EE"/>
+              <circle cx="70" cy="68" r="2.6" fill="#D7B77D"/>
+              <circle cx="30" cy="68" r="2.4" fill="#FBF7EE"/>
+              <circle cx="22" cy="42" r="2.6" fill="#D7B77D"/>
+              <circle cx="50" cy="79" r="2.4" fill="#FBF7EE"/>
+              <circle cx="62" cy="29" r="2" fill="#FBF7EE"/>
+              <circle cx="37" cy="28" r="2" fill="#D7B77D"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 7: // Cinnamon Sugar — warm terracotta-cinnamon dusting + sparkles
+            toppingLayer = `
+              <circle cx="50" cy="50" r="37.5" fill="#B87966" opacity="0.82"/>
+              <circle cx="50" cy="50" r="31" fill="none" stroke="#8C4F3E" stroke-width="6" stroke-dasharray="1 5" opacity="0.45"/>
+              <circle cx="31" cy="29" r="1.4" fill="#FFF3DF"/>
+              <circle cx="44" cy="22" r="1.6" fill="#FFF3DF"/>
+              <circle cx="65" cy="26" r="1.5" fill="#FFF3DF"/>
+              <circle cx="76" cy="44" r="1.5" fill="#FFF3DF"/>
+              <circle cx="74" cy="64" r="1.6" fill="#FFF3DF"/>
+              <circle cx="58" cy="77" r="1.4" fill="#FFF3DF"/>
+              <circle cx="41" cy="76" r="1.5" fill="#FFF3DF"/>
+              <circle cx="25" cy="64" r="1.5" fill="#FFF3DF"/>
+              <circle cx="22" cy="46" r="1.4" fill="#FFF3DF"/>
+            `;
+            break;
+
+          case 8: // Almond Tiramisu — mocha glaze + sliced cream almond petals
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#6F4F3E"/>
+              <ellipse cx="32" cy="28" rx="6.5" ry="3.2" transform="rotate(-35 32 28)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="52" cy="22" rx="6.5" ry="3.2" transform="rotate(12 52 22)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="71" cy="34" rx="6.5" ry="3.2" transform="rotate(42 71 34)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="75" cy="58" rx="6.5" ry="3.2" transform="rotate(-62 75 58)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="56" cy="76" rx="6.5" ry="3.2" transform="rotate(-12 56 76)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="34" cy="70" rx="6.5" ry="3.2" transform="rotate(38 34 70)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+              <ellipse cx="23" cy="48" rx="6.5" ry="3.2" transform="rotate(80 23 48)" fill="#F3E6D1" stroke="#C5A880" stroke-width="0.6"/>
+            `;
+            break;
+
+          case 9: // Dark Cocoa Ganache — glossy dark chocolate + milk chocolate swirls
+            toppingLayer = `
+              <path d="M50 13 C74 13, 87 28, 86 52 C85 74, 70 87, 49 86 C26 86, 13 71, 13 49 C13 27, 29 13, 50 13 Z" fill="#3E2A22"/>
+              <path d="M22 34 Q36 22 50 28 T78 36" stroke="#7A5644" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <path d="M21 62 Q38 78 55 71 T79 61" stroke="#7A5644" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+              <rect x="61" y="25" width="7" height="3.5" rx="1" transform="rotate(28 61 25)" fill="#C69C72"/>
+              <rect x="29" y="64" width="7" height="3.5" rx="1" transform="rotate(-24 29 64)" fill="#C69C72"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 10: // Cloud Earl Grey — powder blue-cream glaze + tea flecks + white zigzags
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#B8D1DE"/>
+              <path d="M20 40 C30 24, 52 17, 74 30" stroke="#FBF7EE" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.9"/>
+              <path d="M25 65 C44 82, 66 76, 80 56" stroke="#FBF7EE" stroke-width="2.6" stroke-linecap="round" fill="none" opacity="0.9"/>
+              <circle cx="34" cy="30" r="1.4" fill="#4E6576"/>
+              <circle cx="62" cy="28" r="1.3" fill="#4E6576"/>
+              <circle cx="74" cy="48" r="1.4" fill="#4E6576"/>
+              <circle cx="48" cy="76" r="1.5" fill="#4E6576"/>
+              <circle cx="28" cy="58" r="1.3" fill="#4E6576"/>
+              <circle cx="50" cy="23" r="1.3" fill="#4E6576"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 11: // Salted Caramel Pretzel — rich caramel drip + sea salt flakes + biscuit crunch
+            toppingLayer = `
+              <path d="M50 13 C73 13, 87 28, 86 50 C85 59, 79 64, 79 71 C75 76, 68 74, 65 81 C57 86, 48 80, 40 84 C31 83, 25 75, 19 69 C13 60, 12 41, 20 28 C27 18, 38 13, 50 13 Z" fill="#C98A42"/>
+              <path d="M22 42 Q50 18 77 42" stroke="#EBC17B" stroke-width="3.5" stroke-linecap="round" fill="none" opacity="0.7"/>
+              <rect x="28" y="30" width="4.5" height="4.5" rx="0.8" transform="rotate(20 28 30)" fill="#FFFDF8" opacity="0.9"/>
+              <rect x="66" y="32" width="4.5" height="4.5" rx="0.8" transform="rotate(-15 66 32)" fill="#FFFDF8" opacity="0.9"/>
+              <rect x="62" y="68" width="4.5" height="4.5" rx="0.8" transform="rotate(30 62 68)" fill="#FFFDF8" opacity="0.9"/>
+              <circle cx="33" cy="68" r="3" fill="#7D4A22"/>
+              <circle cx="40" cy="74" r="2.2" fill="#9E6231"/>
+              <circle cx="51" cy="21" r="2.6" fill="#7D4A22"/>
+              ${glazeSpec}
+            `;
+            break;
+
+          case 12: // Rosewater Velvet — muted dusty rose glaze + dried rose petals + pearl dots
+            toppingLayer = `
+              <circle cx="50" cy="50" r="36.5" fill="#DDA5A3"/>
+              <ellipse cx="32" cy="30" rx="5.5" ry="3" transform="rotate(-28 32 30)" fill="#A9555E" opacity="0.8"/>
+              <ellipse cx="68" cy="29" rx="5.5" ry="3" transform="rotate(32 68 29)" fill="#A9555E" opacity="0.8"/>
+              <ellipse cx="72" cy="64" rx="5" ry="2.8" transform="rotate(-40 72 64)" fill="#C46B74" opacity="0.85"/>
+              <ellipse cx="30" cy="67" rx="5.2" ry="2.8" transform="rotate(22 30 67)" fill="#A9555E" opacity="0.8"/>
+              <circle cx="50" cy="21" r="2.5" fill="#FFFDF8"/>
+              <circle cx="77" cy="48" r="2.4" fill="#FFFDF8"/>
+              <circle cx="50" cy="79" r="2.5" fill="#FFFDF8"/>
+              <circle cx="22" cy="48" r="2.4" fill="#FFFDF8"/>
+              ${glazeSpec}
+            `;
+            break;
+        }
+
+        return `
+          <svg viewBox="0 0 100 100" class="w-full h-full overflow-visible" fill="none" aria-hidden="true">
+            ${doughBase}
+            ${toppingLayer}
+            ${holeCutout}
+          </svg>
+        `;
+      }
+
+      /* -------------------------------------------------------------------
+         2. PROCEDURAL WEB AUDIO ENGINE (No external sound URLs!)
+      ------------------------------------------------------------------- */
+      class SoundEngine {
+        constructor() {
+          this.enabled = false;
+          this.ctx = null;
+        }
+
+        init() {
+          if (this.ctx) return;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          } catch (err) {
+            this.ctx = null;
+          }
+        }
+
+        toggle() {
+          this.init();
+          if (!this.ctx) return false;
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          this.enabled = !this.enabled;
+          if (this.enabled) this.playChime(523.25, 0.08, 0.4);
+          return this.enabled;
+        }
+
+        playPaperTear() {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const bufferSize = this.ctx.sampleRate * 0.35;
+            const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+              data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize) * (0.4 + 0.6 * Math.sin(i * 0.04));
+            }
+            const noise = this.ctx.createBufferSource();
+            noise.buffer = buffer;
+
+            const filter = this.ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(1600, now);
+            filter.frequency.exponentialRampToValueAtTime(3200, now + 0.3);
+            filter.Q.value = 1.4;
+
+            const gain = this.ctx.createGain();
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+
+            noise.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+            noise.start(now);
+          } catch (e) {}
+        }
+
+        playChime(freq = 587.33, vol = 0.07, duration = 0.75) {
+          if (!this.enabled || !this.ctx) return;
+          try {
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(vol, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
+          } catch (e) {}
+        }
+
+        playGiftUnwrap() {
+          if (!this.enabled) return;
+          [392, 493.88, 587.33, 783.99].forEach((n, idx) => {
+            setTimeout(() => this.playChime(n, 0.06, 1.0), idx * 95);
+          });
+        }
+
+        playDonutNote(index) {
+          // Lovely ascending pentatonic music-box notes
+          const scale = [392, 440, 493.88, 587.33, 659.25, 783.99, 880, 987.77, 1046.5, 1174.66, 1318.5, 1567.98];
+          this.playChime(scale[index % scale.length], 0.065, 0.9);
+        }
+
+        playCompletionChord() {
+          if (!this.enabled) return;
+          [523.25, 659.25, 783.99, 987.77, 1046.5].forEach((f, i) => {
+            setTimeout(() => this.playChime(f, 0.055, 1.6), i * 110);
+          });
+        }
+      }
+
+      const sound = new SoundEngine();
+
+      /* -------------------------------------------------------------------
+         3. GLOBAL PARTICLE ENGINE (GPU-friendly canvas, reduced-motion aware)
+      ------------------------------------------------------------------- */
+      const fxCanvas = document.getElementById('fx-canvas');
+      const fxCtx = fxCanvas ? fxCanvas.getContext('2d') : null;
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let particles = [];
+      let ambientMotes = [];
+      let fxRafId = null;
+
+      function resizeFxCanvas() {
+        if (!fxCanvas) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        fxCanvas.width = Math.floor(window.innerWidth * dpr);
+        fxCanvas.height = Math.floor(window.innerHeight * dpr);
+        fxCanvas.style.width = `${window.innerWidth}px`;
+        fxCanvas.style.height = `${window.innerHeight}px`;
+        if (fxCtx) fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function seedAmbientMotes() {
+        ambientMotes = [];
+        const count = prefersReducedMotion ? 0 : Math.min(26, Math.floor(window.innerWidth / 45));
+        for (let i = 0; i < count; i++) {
+          ambientMotes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2 + 0.8,
+            vx: (Math.random() - 0.5) * 0.25,
+            vy: -Math.random() * 0.35 - 0.08,
+            alpha: Math.random() * 0.42 + 0.14,
+            color: Math.random() > 0.4 ? '#F6E2B3' : '#FFFFFF'
+          });
+        }
+      }
+
+      function spawnBurst(x, y, options = {}) {
+        if (prefersReducedMotion) return;
+        const {
+          count = 24,
+          colors = ['#FBF7EE', '#D7B77D', '#DDA5A3', '#E8D8BC'],
+          speed = 4.2,
+          paper = false
+        } = options;
+
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const vel = (Math.random() * 0.7 + 0.3) * speed;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * vel,
+            vy: Math.sin(angle) * vel - (paper ? 1.5 : 2.2),
+            gravity: paper ? 0.09 : 0.06,
+            drag: 0.975,
+            size: paper ? Math.random() * 6 + 4 : Math.random() * 3.8 + 1.8,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.18,
+            alpha: 1,
+            decay: Math.random() * 0.015 + 0.01,
+            color: colors[i % colors.length],
+            paper
+          });
+        }
+      }
+
+      function spawnPaperSlip(x, y) {
+        if (prefersReducedMotion) return;
+        particles.push({
+          x,
+          y,
+          vx: (Math.random() - 0.5) * 3.2,
+          vy: (Math.random() * -1.4) + 0.8,
+          gravity: 0.1,
+          drag: 0.98,
+          size: Math.random() * 5 + 3,
+          rot: Math.random() * Math.PI,
+          vrot: (Math.random() - 0.5) * 0.25,
+          alpha: 0.95,
+          decay: 0.025,
+          color: Math.random() > 0.3 ? '#FBF7EE' : '#E7D8BE',
+          paper: true
+        });
+      }
+
+      function fxTick() {
+        if (!fxCtx) return;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        fxCtx.clearRect(0, 0, w, h);
+
+        // Ambient golden motes
+        for (let i = 0; i < ambientMotes.length; i++) {
+          const m = ambientMotes[i];
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < -10) { m.y = h + 10; m.x = Math.random() * w; }
+          if (m.x < -10) m.x = w + 10;
+          if (m.x > w + 10) m.x = -10;
+          fxCtx.globalAlpha = m.alpha;
+          fxCtx.fillStyle = m.color;
+          fxCtx.beginPath();
+          fxCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          fxCtx.fill();
+        }
+
+        // Dynamic burst particles
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vrot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          fxCtx.save();
+          fxCtx.translate(p.x, p.y);
+          fxCtx.rotate(p.rot);
+          fxCtx.globalAlpha = Math.max(0, p.alpha);
+          fxCtx.fillStyle = p.color;
+          if (p.paper) {
+            fxCtx.fillRect(-p.size * 0.6, -p.size * 0.35, p.size * 1.2, p.size * 0.7);
+          } else {
+            fxCtx.beginPath();
+            fxCtx.arc(0, 0, p.size * 0.6, 0, Math.PI * 2);
+            fxCtx.fill();
+          }
+          fxCtx.restore();
+        }
+
+        fxCtx.globalAlpha = 1;
+        fxRafId = window.requestAnimationFrame(fxTick);
+      }
+
+      /* -------------------------------------------------------------------
+         4. APPLICATION STATE & TIMERS
+      ------------------------------------------------------------------- */
+      const state = {
+        currentScene: 'scene-ticket',
+        ticketTorn: false,
+        giftUnwrapped: false,
+        openedBunny: false,
+        openedLetter: false,
+        openedDonuts: new Set(),
+        completionShown: false,
+        activeWishId: null,
+        timers: []
+      };
+
+      function schedule(fn, ms) {
+        const id = window.setTimeout(fn, ms);
+        state.timers.push(id);
+        return id;
+      }
+
+      function clearTimers() {
+        while (state.timers.length) {
+          window.clearTimeout(state.timers.pop());
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         5. SCENE SWITCHER
+      ------------------------------------------------------------------- */
+      const hudBrand = document.getElementById('hud-brand');
+      const soundBtn = document.getElementById('sound-toggle');
+
+      function showScene(sceneId) {
+        state.currentScene = sceneId;
+        document.querySelectorAll('.scene').forEach((el) => {
+          el.classList.toggle('active', el.id === sceneId);
+        });
+
+        // Show brand label once past ticket
+        if (hudBrand) {
+          hudBrand.classList.toggle('opacity-0', sceneId === 'scene-ticket');
+        }
+
+        // Adapt HUD pill contrast in twilight finale
+        const isDark = sceneId === 'scene-final';
+        hudBrand?.classList.toggle('dark-mode', isDark);
+        soundBtn?.classList.toggle('dark-mode', isDark);
+      }
+
+      /* -------------------------------------------------------------------
+         6. SCENE 01 — REALISTIC VERTICAL TICKET TEARING ENGINE
+      ------------------------------------------------------------------- */
+      const ticketWrapper = document.getElementById('ticket-wrapper');
+      const tearZone = document.getElementById('tear-zone');
+      const tearHandle = document.getElementById('tear-handle');
+      const tearLine = document.getElementById('tear-progress-line');
+      const tearHint = document.getElementById('tear-hint-text');
+      const ticketAccessibleBtn = document.getElementById('ticket-accessible-btn');
+
+      let isDraggingTear = false;
+      let startY = 0;
+      let startX = 0;
+      let tearProgress = 0;
+      let lastParticleY = 0;
+
+      function updateTearVisuals(progress) {
+        tearProgress = Math.max(0, Math.min(1, progress));
+        const zoneHeight = Math.max(180, tearZone.clientHeight - 48);
+        const topPos = 8 + tearProgress * zoneHeight;
+
+        tearHandle.style.top = `${topPos}px`;
+        tearLine.style.height = `${Math.round(tearProgress * 92)}%`;
+        tearZone.setAttribute('aria-valuenow', String(Math.round(tearProgress * 100)));
+
+        // Subtle tactile peeling rotation of the right stub as user pulls down
+        const stubEl = ticketWrapper.querySelector('.ticket-right');
+        const mainEl = ticketWrapper.querySelector('.ticket-left');
+        if (stubEl && mainEl && !state.ticketTorn) {
+          const rot = tearProgress * 7.5;
+          const shiftX = tearProgress * 9;
+          const shiftY = tearProgress * 8;
+          stubEl.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${rot}deg)`;
+          mainEl.style.transform = `translate3d(${-tearProgress * 3}px, ${tearProgress * 2}px, 0) rotate(${-tearProgress * 1.4}deg)`;
+        }
+
+        if (tearProgress > 0.1 && tearProgress < 0.72) {
+          tearHint.textContent = 'Keep pulling downward…';
+        } else if (tearProgress >= 0.72) {
+          tearHint.textContent = 'Release to tear!';
+        } else {
+          tearHint.textContent = 'Drag straight down along the perforation to tear';
+        }
+      }
+
+      function completeTicketTear() {
+        if (state.ticketTorn) return;
+        state.ticketTorn = true;
+        isDraggingTear = false;
+        ticketWrapper.classList.remove('dragging');
+        ticketWrapper.classList.add('torn');
+
+        // Clear inline drag transforms so CSS torn animation flies smoothly
+        const stubEl = ticketWrapper.querySelector('.ticket-right');
+        const mainEl = ticketWrapper.querySelector('.ticket-left');
+        if (stubEl) stubEl.style.transform = '';
+        if (mainEl) mainEl.style.transform = '';
+
+        // Paper tear audio + celebratory ivory/gold particle burst
+        sound.playPaperTear();
+        const rect = tearZone.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height * 0.45, {
+          count: 40,
+          colors: ['#FBF7EE', '#EADBC2', '#D7B77D', '#DDA5A3'],
+          speed: 5.2,
+          paper: true
+        });
+        tearHint.textContent = 'Welcome inside.';
+
+        schedule(() => {
+          startSignatureScene();
+        }, 950);
+      }
+
+      function onTearPointerDown(e) {
+        if (state.ticketTorn) return;
+        isDraggingTear = true;
+        startY = e.clientY;
+        startX = e.clientX;
+        lastParticleY = e.clientY;
+        ticketWrapper.classList.add('dragging');
+        const stubEl = ticketWrapper.querySelector('.ticket-right');
+        const mainEl = ticketWrapper.querySelector('.ticket-left');
+        if (stubEl) stubEl.style.transition = 'none';
+        if (mainEl) mainEl.style.transition = 'none';
+
+        try { tearZone.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+
+      function onTearPointerMove(e) {
+        if (!isDraggingTear || state.ticketTorn) return;
+        const dy = e.clientY - startY;
+        const dx = Math.abs(e.clientX - startX);
+        const maxDrag = Math.max(135, tearZone.clientHeight * 0.62);
+
+        // Require predominantly vertical downward gesture near perforation
+        if (dy > 0 && dy >= dx * 0.85) {
+          const p = dy / maxDrag;
+          updateTearVisuals(p);
+
+          // Spawn delicate torn paper crumbs while ripping
+          if (Math.abs(e.clientY - lastParticleY) > 22) {
+            spawnPaperSlip(e.clientX, e.clientY);
+            lastParticleY = e.clientY;
+          }
+
+          if (p >= 0.92) {
+            completeTicketTear();
+          }
+        } else if (dx > dy + 24 && dy < 40) {
+          tearHint.textContent = 'Pull straight downward along the dotted line ↓';
+        }
+      }
+
+      function onTearPointerUp(e) {
+        if (!isDraggingTear || state.ticketTorn) return;
+        isDraggingTear = false;
+        ticketWrapper.classList.remove('dragging');
+        const stubEl = ticketWrapper.querySelector('.ticket-right');
+        const mainEl = ticketWrapper.querySelector('.ticket-left');
+        if (stubEl) stubEl.style.transition = '';
+        if (mainEl) mainEl.style.transition = '';
+
+        try { tearZone.releasePointerCapture(e.pointerId); } catch (_) {}
+
+        if (tearProgress >= 0.72) {
+          completeTicketTear();
+        } else {
+          // Spring gently back intact
+          updateTearVisuals(0);
+          if (stubEl) stubEl.style.transform = '';
+          if (mainEl) mainEl.style.transform = '';
+        }
+      }
+
+      tearZone.addEventListener('pointerdown', onTearPointerDown);
+      window.addEventListener('pointermove', onTearPointerMove);
+      window.addEventListener('pointerup', onTearPointerUp);
+      window.addEventListener('pointercancel', onTearPointerUp);
+
+      // Keyboard access on tear zone
+      tearZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          completeTicketTear();
+        }
+      });
+
+      // Accessible button alternative
+      ticketAccessibleBtn.addEventListener('click', completeTicketTear);
+
+      /* -------------------------------------------------------------------
+         7. SCENE 02 — THE SIGNATURE SEQUENCE
+      ------------------------------------------------------------------- */
+      function startSignatureScene() {
+        showScene('scene-signature');
+        clearTimers();
+
+        // Reset line classes cleanly
+        ['sig-1', 'sig-div', 'sig-2', 'sig-3', 'sig-4', 'sig-5'].forEach((id) => {
+          document.getElementById(id)?.classList.remove('show');
+        });
+        const bar = document.getElementById('sig-progress-bar');
+        if (bar) {
+          bar.style.transition = 'none';
+          bar.style.width = '0%';
+        }
+
+        schedule(() => document.getElementById('sig-1')?.classList.add('show'), 350);
+        schedule(() => document.getElementById('sig-div')?.classList.add('show'), 1050);
+        schedule(() => document.getElementById('sig-2')?.classList.add('show'), 1450);
+        schedule(() => document.getElementById('sig-3')?.classList.add('show'), 1850);
+        schedule(() => document.getElementById('sig-4')?.classList.add('show'), 2500);
+        schedule(() => {
+          document.getElementById('sig-5')?.classList.add('show');
+          if (bar) {
+            bar.style.transition = 'width 4.8s linear';
+            bar.style.width = '100%';
+          }
+        }, 3000);
+
+        // Smooth automatic dissolve to Golden Hour Beach
+        schedule(() => {
+          if (state.currentScene === 'scene-signature') {
+            startBeachScene();
+          }
+        }, 7800);
+      }
+
+      document.getElementById('sig-continue-btn').addEventListener('click', () => {
+        clearTimers();
+        startBeachScene();
+      });
+
+      /* -------------------------------------------------------------------
+         8. SCENE 03 — GOLDEN HOUR BEACH & AFFAN'S APPROACH SEQUENCE
+      ------------------------------------------------------------------- */
+      const beachEnv = document.getElementById('beach-env');
+      const affanWalker = document.getElementById('affan-walker');
+      const footprintsLayer = document.getElementById('footprints-layer');
+      const dialogueCard = document.getElementById('beach-dialogue-card');
+      const dialogue1 = document.getElementById('dialogue-line-1');
+      const dialogue2 = document.getElementById('dialogue-line-2');
+      const dialogueCtaWrap = document.getElementById('dialogue-cta-wrap');
+      const finalOverlay = document.getElementById('final-overlay');
+      const armsHolding = document.getElementById('affan-arms-holding');
+      const armsRelaxed = document.getElementById('affan-arms-relaxed');
+      const sceneBeachTag = document.getElementById('scene-beach-skip-wrap');
+
+      function populateTwilightStars() {
+        const container = document.getElementById('beach-stars');
+        if (!container || container.childElementCount > 0) return;
+        for (let i = 0; i < 42; i++) {
+          const s = document.createElement('span');
+          s.className = 'star-dot';
+          const sz = Math.random() * 2.4 + 1;
+          s.style.width = `${sz}px`;
+          s.style.height = `${sz}px`;
+          s.style.left = `${Math.random() * 100}%`;
+          s.style.top = `${Math.random() * 92}%`;
+          s.style.setProperty('--dur', `${(Math.random() * 3.5 + 2.5).toFixed(1)}s`);
+          s.style.setProperty('--delay', `${(Math.random() * 4).toFixed(1)}s`);
+          container.appendChild(s);
+        }
+      }
+
+      function spawnFootprintsTrail() {
+        footprintsLayer.innerHTML = '';
+        // Progressive steps along the perspective sand curve toward viewer
+        const steps = [
+          { x: '49.2%', y: '10%', scale: 0.45, rot: -6, delay: 900 },
+          { x: '50.8%', y: '16%', scale: 0.52, rot: 7, delay: 1500 },
+          { x: '48.9%', y: '24%', scale: 0.62, rot: -5, delay: 2200 },
+          { x: '51.2%', y: '33%', scale: 0.72, rot: 6, delay: 2950 },
+          { x: '48.5%', y: '44%', scale: 0.85, rot: -7, delay: 3750 },
+          { x: '51.6%', y: '56%', scale: 0.98, rot: 6, delay: 4550 },
+          { x: '48.2%', y: '70%', scale: 1.15, rot: -4, delay: 5400 }
+        ];
+        steps.forEach((st) => {
+          const fp = document.createElement('div');
+          fp.className = 'footprint';
+          fp.style.left = st.x;
+          fp.style.top = st.y;
+          fp.style.setProperty('--fp-scale', String(st.scale));
+          fp.style.setProperty('--fp-rot', `${st.rot}deg`);
+          footprintsLayer.appendChild(fp);
+          schedule(() => fp.classList.add('visible'), st.delay);
+        });
+      }
+
+      function startBeachScene() {
+        clearTimers();
+        showScene('scene-beach');
+
+        // Configure Golden Hour mode
+        beachEnv.classList.remove('twilight-mode');
+        finalOverlay.classList.add('hidden');
+        sceneBeachTag.classList.remove('opacity-0');
+        armsHolding.style.display = 'inline';
+        armsRelaxed.style.display = 'none';
+
+        // Reset dialogue
+        dialogueCard.style.opacity = '0';
+        dialogueCard.style.transform = 'translateY(16px)';
+        dialogue1.textContent = '';
+        dialogue2.textContent = '';
+        dialogue2.classList.remove('opacity-100');
+        dialogueCtaWrap.classList.remove('opacity-100');
+
+        // Reset Affan position to distant blurred silhouette
+        affanWalker.className = '';
+        affanWalker.style.bottom = '11%';
+        affanWalker.style.transform = '';
+        affanWalker.style.opacity = '';
+        affanWalker.style.filter = '';
+
+        // Trigger atmospheric entrance sequence
+        spawnFootprintsTrail();
+
+        if (prefersReducedMotion) {
+          affanWalker.classList.add('stage-arrived');
+          dialogueCard.style.opacity = '1';
+          dialogueCard.style.transform = 'translateY(0)';
+          dialogue1.textContent = '“Hey, Sara.”';
+          dialogue2.textContent = '“Happy birthday. I made something for you.”';
+          dialogue2.classList.add('opacity-100');
+          dialogueCtaWrap.classList.add('opacity-100');
+          return;
+        }
+
+        // Phase 1: Distant blurred silhouette emerges
+        schedule(() => {
+          affanWalker.classList.add('stage-far', 'walking');
+        }, 350);
+
+        // Phase 2: Walking toward viewer
+        schedule(() => {
+          affanWalker.classList.remove('stage-far');
+          affanWalker.classList.add('stage-mid');
+        }, 1600);
+
+        // Phase 3: Becoming clearer & closer
+        schedule(() => {
+          affanWalker.classList.remove('stage-mid');
+          affanWalker.classList.add('stage-near');
+        }, 4000);
+
+        // Phase 4: Arrived directly in front of viewer
+        schedule(() => {
+          affanWalker.classList.remove('stage-near', 'walking');
+          affanWalker.classList.add('stage-arrived');
+        }, 6150);
+
+        // Phase 5: First greeting line
+        schedule(() => {
+          dialogueCard.style.opacity = '1';
+          dialogueCard.style.transform = 'translateY(0)';
+          dialogue1.textContent = '“Hey, Sara.”';
+          sound.playChime(523.25, 0.045, 0.9);
+        }, 6850);
+
+        // Phase 6: Second birthday line + offer gift prompt
+        schedule(() => {
+          dialogue2.textContent = '“Happy birthday. I made something for you.”';
+          dialogue2.classList.add('opacity-100');
+        }, 8250);
+
+        schedule(() => {
+          dialogueCtaWrap.classList.add('opacity-100');
+        }, 9050);
+      }
+
+      // Clicking either the held gift box SVG or the dialogue button advances to Scene 04
+      function goToGiftReveal() {
+        sound.playChime(659.25, 0.055, 0.65);
+        showScene('scene-gifts');
+      }
+
+      document.getElementById('open-gift-from-beach-btn').addEventListener('click', goToGiftReveal);
+      const affanHeldGift = document.getElementById('affan-held-gift');
+      affanHeldGift.addEventListener('click', goToGiftReveal);
+      affanHeldGift.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          goToGiftReveal();
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         9. SCENE 04 — GIFT UNWRAPPING & KEEPSAKES REVEAL
+      ------------------------------------------------------------------- */
+      const heroGiftContainer = document.getElementById('hero-gift-container');
+      const giftAssembly = document.getElementById('gift-assembly');
+      const keepsakesGrid = document.getElementById('keepsakes-grid');
+      const giftsFooterBar = document.getElementById('gifts-footer-bar');
+      const giftHeading = document.getElementById('gift-heading');
+      const giftSubtext = document.getElementById('gift-subtext');
+      const giftEyebrow = document.getElementById('gift-eyebrow');
+
+      function unwrapGiftBox() {
+        if (state.giftUnwrapped) return;
+        state.giftUnwrapped = true;
+
+        giftAssembly.classList.add('unwrapping');
+        sound.playGiftUnwrap();
+
+        const rect = heroGiftContainer.getBoundingClientRect();
+        spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, {
+          count: 46,
+          colors: ['#D7B77D', '#DDA5A3', '#FBF7EE', '#B8D1DE', '#E8BD7C'],
+          speed: 5.5
+        });
+
+        schedule(() => {
+          giftAssembly.classList.add('opened');
+        }, 1050);
+
+        schedule(() => {
+          heroGiftContainer.classList.add('hidden');
+          giftEyebrow.textContent = 'Opened with care';
+          giftHeading.textContent = 'Three little things for you.';
+          giftSubtext.textContent = 'Tap each keepsake below to discover its story.';
+          keepsakesGrid.classList.remove('hidden');
+          giftsFooterBar.classList.remove('hidden');
+
+          // Staggered reveal of the 3 keepsakes
+          const items = [
+            document.getElementById('card-bunny'),
+            document.getElementById('card-letter'),
+            document.getElementById('card-donuts')
+          ];
+          items.forEach((el, idx) => {
+            schedule(() => el?.classList.add('revealed'), idx * 170 + 80);
+          });
+        }, 1300);
+      }
+
+      heroGiftContainer.addEventListener('click', unwrapGiftBox);
+      heroGiftContainer.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          unwrapGiftBox();
+        }
+      });
+
+      function updateGiftProgressUI() {
+        const bunnyCard = document.getElementById('card-bunny');
+        const letterCard = document.getElementById('card-letter');
+        const donutBadge = document.getElementById('card-donut-badge-text');
+        const progressText = document.getElementById('gifts-progress-text');
+        const toFinalBtn = document.getElementById('btn-to-final-scene');
+
+        const markCard = (card, done) => {
+          const dot = card.querySelector('.status-dot');
+          const check = card.querySelector('.status-check');
+          const wrap = card.querySelector('.keepsake-status');
+          if (done) {
+            dot?.classList.add('hidden');
+            check?.classList.remove('hidden');
+            wrap?.classList.add('bg-[#B87966]', 'border-[#B87966]');
+          } else {
+            dot?.classList.remove('hidden');
+            check?.classList.add('hidden');
+            wrap?.classList.remove('bg-[#B87966]', 'border-[#B87966]');
+          }
+        };
+
+        markCard(bunnyCard, state.openedBunny);
+        markCard(letterCard, state.openedLetter);
+
+        const donutCount = state.openedDonuts.size;
+        donutBadge.textContent = `${donutCount}/12`;
+        const donutDone = donutCount === 12;
+        const donutWrap = document.getElementById('card-donuts').querySelector('.keepsake-status');
+        if (donutDone) {
+          donutWrap?.classList.add('bg-[#B87966]', 'text-[#FBF7EE]', 'border-[#B87966]');
+        } else {
+          donutWrap?.classList.remove('bg-[#B87966]', 'text-[#FBF7EE]', 'border-[#B87966]');
+        }
+
+        const totalDone = (state.openedBunny ? 1 : 0) + (state.openedLetter ? 1 : 0) + (donutDone ? 1 : 0);
+        if (totalDone === 3) {
+          progressText.textContent = 'You discovered everything inside the box!';
+          toFinalBtn.disabled = false;
+        } else if (totalDone >= 1) {
+          progressText.textContent = `Discovered ${totalDone}/3 keepsakes — keep exploring (or head to the beach whenever ready)`;
+          // Allow graceful navigation once she has opened at least one, or encourage 3/3
+          toFinalBtn.disabled = false;
+        } else {
+          progressText.textContent = 'Explore all three keepsakes to unlock the twilight ending (0/3)';
+          toFinalBtn.disabled = true;
+        }
+      }
+
+      /* -------------------------------------------------------------------
+         10. MODALS SYSTEM (BUNNY, LETTER, DONUTS)
+      ------------------------------------------------------------------- */
+      function openModal(id) {
+        document.getElementById(id)?.classList.add('open');
+      }
+
+      function closeModal(id) {
+        document.getElementById(id)?.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-close-modal]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          closeModal(btn.getAttribute('data-close-modal'));
+          sound.playChime(440, 0.035, 0.35);
+        });
+      });
+
+      // Clicking backdrop closes modal gracefully
+      document.querySelectorAll('.story-modal').forEach((overlay) => {
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) closeModal(overlay.id);
+        });
+      });
+
+      // Bunny click
+      document.getElementById('card-bunny').addEventListener('click', () => {
+        state.openedBunny = true;
+        updateGiftProgressUI();
+        sound.playChime(587.33, 0.055, 0.7);
+        openModal('modal-bunny');
+      });
+
+      // Letter click
+      document.getElementById('card-letter').addEventListener('click', () => {
+        state.openedLetter = true;
+        updateGiftProgressUI();
+        sound.playChime(523.25, 0.055, 0.7);
+        openModal('modal-letter');
+      });
+
+      // Donut Box click
+      document.getElementById('card-donuts').addEventListener('click', () => {
+        sound.playChime(659.25, 0.055, 0.7);
+        openModal('modal-donuts');
+      });
+
+      /* -------------------------------------------------------------------
+         11. INTERACTIVE 12 DONUTS WISHES ENGINE
+      ------------------------------------------------------------------- */
+      const donutGrid = document.getElementById('donut-grid');
+      const wishesProgressLabel = document.getElementById('wishes-progress-label');
+      const wishesProgressBar = document.getElementById('wishes-progress-bar');
+      const wishPopup = document.getElementById('wish-popup');
+      const wishPopupDonut = document.getElementById('wish-popup-donut-preview');
+      const wishPopupNum = document.getElementById('wish-popup-num');
+      const wishPopupTitle = document.getElementById('wish-popup-title');
+      const wishPopupText = document.getElementById('wish-popup-text');
+      const wishesCompleteOverlay = document.getElementById('wishes-complete-overlay');
+
+      function renderDonutGrid() {
+        donutGrid.innerHTML = '';
+        WISHES.forEach((wish, idx) => {
+          const slot = document.createElement('button');
+          slot.type = 'button';
+          slot.className = 'donut-slot focus:outline-none focus:ring-2 focus:ring-[#D7B77D] rounded-2xl';
+          slot.dataset.wishId = String(wish.id);
+          slot.setAttribute('aria-label', `Donut ${wish.id}: ${wish.title} (${wish.flavor})`);
+
+          slot.innerHTML = `
+            <div class="donut-liner">
+              ${wish.special ? '<div class="donut-special-ring"></div>' : ''}
+              <div class="w-[84%] h-[84%]">
+                ${buildDonutSVG(wish.id)}
+              </div>
+              <span class="donut-check" aria-hidden="true">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+              </span>
+            </div>
+            <span class="font-meta text-[10px] sm:text-[11px] font-semibold text-[#594438] mt-1.5 leading-tight text-center">
+              ${String(wish.id).padStart(2, '0')} · ${wish.title.replace(' 2027', '')}
+            </span>
+          `;
+
+          slot.addEventListener('click', (e) => {
+            openWishById(wish.id, e.currentTarget);
+          });
+
+          donutGrid.appendChild(slot);
+        });
+      }
+
+      function updateDonutsProgressUI() {
+        const count = state.openedDonuts.size;
+        wishesProgressLabel.innerHTML = `Little wishes discovered: <strong class="text-[#D7B77D]">${count}/12</strong>`;
+        wishesProgressBar.style.width = `${(count / 12) * 100}%`;
+
+        donutGrid.querySelectorAll('.donut-slot').forEach((el) => {
+          const id = Number(el.dataset.wishId);
+          el.classList.toggle('discovered', state.openedDonuts.has(id));
+        });
+
+        updateGiftProgressUI();
+      }
+
+      function openWishById(id, sourceEl) {
+        const wish = WISHES.find((w) => w.id === id);
+        if (!wish) return;
+        state.activeWishId = id;
+
+        const isNew = !state.openedDonuts.has(id);
+        state.openedDonuts.add(id);
+        updateDonutsProgressUI();
+
+        sound.playDonutNote(id - 1);
+
+        // Sparkle burst centered on tapped donut
+        if (sourceEl) {
+          const rect = sourceEl.getBoundingClientRect();
+          spawnBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, {
+            count: wish.special ? 26 : 16,
+            colors: wish.special
+              ? ['#D7B77D', '#FFF5D4', '#B8D1DE', '#FFFFFF']
+              : ['#D7B77D', '#DDA5A3', '#FBF7EE'],
+            speed: 3.4
+          });
+        }
+
+        // Fill Wish Popup
+        wishPopupDonut.innerHTML = buildDonutSVG(wish.id);
+        wishPopupNum.textContent = `Wish ${String(wish.id).padStart(2, '0')} of 12 · ${wish.flavor}`;
+        wishPopupTitle.textContent = wish.title;
+        wishPopupText.textContent = `“${wish.message}”`;
+        wishPopup.classList.add('open');
+
+        // Store whether we just completed all 12 so we celebrate when popup closes
+        if (isNew && state.openedDonuts.size === 12 && !state.completionShown) {
+          state.pendingCompletion = true;
+        }
+      }
+
+      function closeWishPopup() {
+        wishPopup.classList.remove('open');
+        if (state.pendingCompletion && !state.completionShown) {
+          state.pendingCompletion = false;
+          state.completionShown = true;
+          schedule(() => {
+            sound.playCompletionChord();
+            spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, {
+              count: 58,
+              colors: ['#D7B77D', '#DDA5A3', '#FBF7EE', '#B8D1DE', '#E4A752'],
+              speed: 6.2,
+              paper: true
+            });
+            wishesCompleteOverlay.classList.add('open');
+          }, 300);
+        }
+      }
+
+      document.getElementById('wish-popup-close').addEventListener('click', closeWishPopup);
+      document.getElementById('wish-ok-btn').addEventListener('click', closeWishPopup);
+      wishPopup.addEventListener('click', (e) => {
+        if (e.target === wishPopup) closeWishPopup();
+      });
+
+      document.getElementById('wish-prev-btn').addEventListener('click', () => {
+        if (!state.activeWishId) return;
+        const prev = state.activeWishId === 1 ? 12 : state.activeWishId - 1;
+        openWishById(prev);
+      });
+
+      document.getElementById('wish-next-btn').addEventListener('click', () => {
+        if (!state.activeWishId) return;
+        const next = state.activeWishId === 12 ? 1 : state.activeWishId + 1;
+        openWishById(next);
+      });
+
+      // Completion overlay buttons
+      document.getElementById('btn-wishes-stay').addEventListener('click', () => {
+        wishesCompleteOverlay.classList.remove('open');
+      });
+
+      document.getElementById('btn-wishes-continue').addEventListener('click', () => {
+        wishesCompleteOverlay.classList.remove('open');
+        closeModal('modal-donuts');
+        // Gently direct straight to final twilight scene if all 3 gifts read, else back to gift tray
+        if (state.openedBunny && state.openedLetter) {
+          startFinalTwilightScene();
+        }
+      });
+
+      // Escape key closes active popup or modal cleanly
+      window.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        if (wishesCompleteOverlay.classList.contains('open')) {
+          wishesCompleteOverlay.classList.remove('open');
+        } else if (wishPopup.classList.contains('open')) {
+          closeWishPopup();
+        } else {
+          closeModal('modal-bunny');
+          closeModal('modal-letter');
+          closeModal('modal-donuts');
+        }
+      });
+
+      /* -------------------------------------------------------------------
+         12. SCENE 08 — FINAL TWILIGHT BEACH SCENE
+      ------------------------------------------------------------------- */
+      function startFinalTwilightScene() {
+        clearTimers();
+        populateTwilightStars();
+        showScene('scene-beach');
+
+        // Adapt HUD for twilight contrast
+        hudBrand?.classList.add('dark-mode');
+        soundBtn?.classList.add('dark-mode');
+
+        // Switch beach environment into warm twilight
+        beachEnv.classList.add('twilight-mode');
+        sceneBeachTag.classList.add('opacity-0');
+        dialogueCard.style.opacity = '0';
+        dialogueCard.style.pointerEvents = 'none';
+
+        // Affan stands peacefully at a comfortable distance, relaxed arms
+        armsHolding.style.display = 'none';
+        armsRelaxed.style.display = 'inline';
+        affanWalker.className = '';
+        affanWalker.style.bottom = '20%';
+        affanWalker.style.opacity = '0.9';
+        affanWalker.style.filter = 'brightness(0.82) contrast(1.04)';
+        affanWalker.style.transform = 'translate(-50%, 0) scale(0.62)';
+        affanWalker.style.transition = 'transform 1.8s var(--ease-cinematic), opacity 1.6s ease, filter 1.8s ease';
+
+        // Reset & reveal final message lines smoothly
+        finalOverlay.classList.remove('hidden');
+        ['fin-1', 'fin-2', 'fin-3'].forEach((id) => {
+          document.getElementById(id)?.classList.remove('show');
+        });
+
+        schedule(() => document.getElementById('fin-1')?.classList.add('show'), 450);
+        schedule(() => document.getElementById('fin-2')?.classList.add('show'), 1450);
+        schedule(() => document.getElementById('fin-3')?.classList.add('show'), 2550);
+        schedule(() => {
+          sound.playChime(523.25, 0.05, 1.4);
+          spawnBurst(window.innerWidth * 0.5, window.innerHeight * 0.28, {
+            count: 34,
+            colors: ['#D7B77D', '#F6F0E5', '#DDA5A3'],
+            speed: 3.4
+          });
+        }, 2800);
+      }
+
+      document.getElementById('btn-to-final-scene').addEventListener('click', startFinalTwilightScene);
+
+      // Revisit Gifts keeps discovered state intact
+      document.getElementById('btn-revisit-gifts').addEventListener('click', () => {
+        showScene('scene-gifts');
+        dialogueCard.style.pointerEvents = '';
+      });
+
+      // Replay Entire Experience cleanly resets to untouched Scene 01 Ticket
+      document.getElementById('btn-replay-all').addEventListener('click', () => {
+        clearTimers();
+        state.ticketTorn = false;
+        state.giftUnwrapped = false;
+        state.openedBunny = false;
+        state.openedLetter = false;
+        state.openedDonuts.clear();
+        state.completionShown = false;
+        state.pendingCompletion = false;
+
+        // Reset ticket UI
+        ticketWrapper.classList.remove('torn', 'dragging');
+        const stubEl = ticketWrapper.querySelector('.ticket-right');
+        const mainEl = ticketWrapper.querySelector('.ticket-left');
+        if (stubEl) { stubEl.style.transform = ''; stubEl.style.transition = ''; }
+        if (mainEl) { mainEl.style.transform = ''; mainEl.style.transition = ''; }
+        updateTearVisuals(0);
+
+        // Reset gift reveal UI
+        heroGiftContainer.classList.remove('hidden');
+        giftAssembly.classList.remove('unwrapping', 'opened');
+        keepsakesGrid.classList.add('hidden');
+        giftsFooterBar.classList.add('hidden');
+        giftEyebrow.textContent = 'A Keepsake Box';
+        giftHeading.textContent = 'Tap the gift to unwrap it.';
+        giftSubtext.textContent = 'Three little things chosen thoughtfully for your birthday.';
+        ['card-bunny', 'card-letter', 'card-donuts'].forEach((id) => {
+          document.getElementById(id)?.classList.remove('revealed');
+        });
+
+        // Reset beach dialogue pointer-events
+        dialogueCard.style.pointerEvents = '';
+        affanWalker.style.transition = '';
+        affanWalker.style.bottom = '11%';
+
+        updateDonutsProgressUI();
+        showScene('scene-ticket');
+      });
+
+      /* -------------------------------------------------------------------
+         13. SOUND TOGGLE BUTTON
+      ------------------------------------------------------------------- */
+      const soundIconOn = document.getElementById('sound-icon-on');
+      const soundIconOff = document.getElementById('sound-icon-off');
+
+      soundBtn.addEventListener('click', () => {
+        const isOn = sound.toggle();
+        soundIconOn.classList.toggle('hidden', !isOn);
+        soundIconOff.classList.toggle('hidden', isOn);
+      });
+
+      /* -------------------------------------------------------------------
+         14. SUBTLE MOUSE PARALLAX FOR DEPTH ON BEACH SCENE
+      ------------------------------------------------------------------- */
+      window.addEventListener('mousemove', (e) => {
+        if (prefersReducedMotion || state.currentScene !== 'scene-beach') return;
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const palmsLeft = document.querySelector('.palm-left');
+        const palmsRight = document.querySelector('.palm-right');
+        if (palmsLeft) palmsLeft.style.marginLeft = `${nx * -6}px`;
+        if (palmsRight) palmsRight.style.marginRight = `${nx * 6}px`;
+      }, { passive: true });
+
+      /* -------------------------------------------------------------------
+         15. INITIALIZATION ON WINDOW LOAD
+      ------------------------------------------------------------------- */
+      window.addEventListener('resize', () => {
+        resizeFxCanvas();
+        seedAmbientMotes();
+      }, { passive: true });
+
+      window.addEventListener('load', () => {
+        resizeFxCanvas();
+        seedAmbientMotes();
+        renderDonutGrid();
+        updateDonutsProgressUI();
+        if (fxCtx) {
+          fxRafId = window.requestAnimationFrame(fxTick);
+        }
+      });
+
+      // Clean up animation frame on unload
+      window.addEventListener('beforeunload', () => {
+        if (fxRafId) window.cancelAnimationFrame(fxRafId);
+        clearTimers();
+      });
+    })();
+  </script>
+</body>
+</html>
